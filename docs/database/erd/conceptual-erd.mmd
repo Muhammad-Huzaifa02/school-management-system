@@ -1,0 +1,7 @@
+erDiagram
+    USERS ||--o{ USER_ROLES : assigned
+    ROLES ||--o{ USER_ROLES : contains
+    STUDENTS ||--o{ STUDENT_ENROLLMENTS : has
+    CLASSES ||--o{ SECTIONS : contains
+    EXAMINATIONS ||--o{ EXAMINATION_RESULTS : produces
+    FEE_CHALLANS ||--o{ FEE_PAYMENTS : receives

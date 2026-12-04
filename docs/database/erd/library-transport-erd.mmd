@@ -1,0 +1,12 @@
+erDiagram
+    BOOK_CATEGORIES ||--o{ BOOKS : classifies
+    BOOKS ||--o{ BOOK_COPIES : has
+    BOOK_COPIES ||--o{ LIBRARY_LOANS : loaned
+    LIBRARY_MEMBERS ||--o{ LIBRARY_LOANS : borrows
+    TRANSPORT_ROUTES ||--o{ ROUTE_STOPS : contains
+    TRANSPORT_STOPS ||--o{ ROUTE_STOPS : included
+    VEHICLES ||--o{ VEHICLE_ASSIGNMENTS : assigned
+    DRIVERS ||--o{ VEHICLE_ASSIGNMENTS : assigned
+    TRANSPORT_ROUTES ||--o{ VEHICLE_ASSIGNMENTS : operates
+    STUDENTS ||--o{ STUDENT_TRANSPORT_ALLOCATIONS : allocated
+    TRANSPORT_ROUTES ||--o{ STUDENT_TRANSPORT_ALLOCATIONS : serves

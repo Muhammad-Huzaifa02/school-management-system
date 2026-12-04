@@ -1,0 +1,45 @@
+# School Communication and Public Relations Management Package (Batch 33)
+
+**Project:** Autonomous AI-Powered School Management System  
+**Institution:** Govt. Central Model School, Lahore, Punjab, Pakistan  
+**Version:** 1.0  
+**Status:** Technical specification & public relations governance baseline  
+
+---
+
+## 1. Purpose
+
+This directory defines the centralized school communication, public relations, parent engagement, official announcements, circulars, newsletters, PR campaigns, media inquiry tracking, press release approvals, crisis communications, communication calendar scheduling, and AI-assisted drafting guardrails for Govt. Central Model School, Lahore.
+
+---
+
+## 2. Document Package Index
+
+1. [01-communication-and-public-relations-architecture.md](file:///C:/Users/seith/StudioProjects/school_management_system/docs/school-communication-and-public-relations/architecture/01-communication-and-public-relations-architecture.md) — Communication & PR Module Architecture (CPR-ARCH-001)
+2. [02-communication-governance-roles-and-responsibilities.md](file:///C:/Users/seith/StudioProjects/school_management_system/docs/school-communication-and-public-relations/governance/02-communication-governance-roles-and-responsibilities.md) — Governance, Roles & Editorial Approval Responsibilities (CPR-GOV-002)
+3. [03-communication-channels-and-classification.md](file:///C:/Users/seith/StudioProjects/school_management_system/docs/school-communication-and-public-relations/channels-and-classification/03-communication-channels-and-classification.md) — Channels, Sensitivity Classification & Message Rules (CPR-CHAN-003)
+4. [04-internal-communication-management.md](file:///C:/Users/seith/StudioProjects/school_management_system/docs/school-communication-and-public-relations/internal-communication/04-internal-communication-management.md) — Internal Staff Notices & Departmental Coordination (CPR-INT-004)
+5. [05-parent-and-guardian-communication-management.md](file:///C:/Users/seith/StudioProjects/school_management_system/docs/school-communication-and-public-relations/parent-communication/05-parent-and-guardian-communication-management.md) — Parent & Guardian Engagement Workflows (CPR-PAR-005)
+6. [06-student-communication-and-engagement.md](file:///C:/Users/seith/StudioProjects/school_management_system/docs/school-communication-and-public-relations/student-communication/06-student-communication-and-engagement.md) — Student Announcements & Age-Appropriate Engagement (CPR-STU-006)
+7. [07-staff-communication-and-department-coordination.md](file:///C:/Users/seith/StudioProjects/school_management_system/docs/school-communication-and-public-relations/staff-communication/07-staff-communication-and-department-coordination.md) — Staff Circulars & Cross-Departmental Communications (CPR-STAFF-007)
+8. [08-official-announcements-and-circular-management.md](file:///C:/Users/seith/StudioProjects/school_management_system/docs/school-communication-and-public-relations/announcements-and-circulars/08-official-announcements-and-circular-management.md) — Official Announcements & Circular Lifecycle (CPR-NOT-008)
+9. [09-newsletter-and-school-publication-management.md](file:///C:/Users/seith/StudioProjects/school_management_system/docs/school-communication-and-public-relations/newsletters/09-newsletter-and-school-publication-management.md) — School Newsletters & Institutional Publications (CPR-NEWS-009)
+10. [10-communication-campaign-management.md](file:///C:/Users/seith/StudioProjects/school_management_system/docs/school-communication-and-public-relations/campaigns/10-communication-campaign-management.md) — Communication Campaign Planning & Execution (CPR-CAMP-010)
+11. [11-audience-segmentation-and-recipient-management.md](file:///C:/Users/seith/StudioProjects/school_management_system/docs/school-communication-and-public-relations/audiences-and-recipients/11-audience-segmentation-and-recipient-management.md) — Audience Segmentation & Recipient Validation (CPR-AUD-011)
+12. [12-communication-approval-and-editorial-workflow.md](file:///C:/Users/seith/StudioProjects/school_management_system/docs/school-communication-and-public-relations/approval-workflows/12-communication-approval-and-editorial-workflow.md) — Editorial Workflows & Approval Sign-offs (CPR-APP-012)
+13. [13-media-relations-and-press-inquiry-management.md](file:///C:/Users/seith/StudioProjects/school_management_system/docs/school-communication-and-public-relations/media-relations/13-media-relations-and-press-inquiry-management.md) — Media Inquiries & Press Spokesperson Routing (CPR-MEDIA-013)
+14. [14-press-releases-and-public-statements.md](file:///C:/Users/seith/StudioProjects/school_management_system/docs/school-communication-and-public-relations/press-releases/14-press-releases-and-public-statements.md) — Official Press Releases & Public Statements (CPR-PR-014)
+15. [15-public-relations-activities-and-reputation.md](file:///C:/Users/seith/StudioProjects/school_management_system/docs/school-communication-and-public-relations/public-relations/15-public-relations-activities-and-reputation.md) — PR Activities & Institutional Reputation Management (CPR-REP-015)
+16. [16-communication-calendar-and-scheduling.md](file:///C:/Users/seith/StudioProjects/school_management_system/docs/school-communication-and-public-relations/scheduling/16-communication-calendar-and-scheduling.md) — Master Communication Calendar & Schedule Buffers (CPR-CAL-016)
+17. [17-communication-templates-and-content-library.md](file:///C:/Users/seith/StudioProjects/school_management_system/docs/school-communication-and-public-relations/templates/17-communication-templates-and-content-library.md) — Versioned Communication Templates & Placeholder Controls (CPR-TPL-017)
+18. [18-communication-preferences-consent-and-subscriptions.md](file:///C:/Users/seith/StudioProjects/school_management_system/docs/school-communication-and-public-relations/preferences-and-consent/18-communication-preferences-consent-and-subscriptions.md) — Recipient Communication Preferences & Consent Logs (CPR-PREF-018)
+19. [19-communication-feedback-and-response-management.md](file:///C:/Users/seith/StudioProjects/school_management_system/docs/school-communication-and-public-relations/feedback/19-communication-feedback-and-response-management.md) — Feedback Ingestion & Communication Responses (CPR-FDB-019)
+20. [20-crisis-and-emergency-communication-governance.md](file:///C:/Users/seith/StudioProjects/school_management_system/docs/school-communication-and-public-relations/emergency-communication/20-crisis-and-emergency-communication-governance.md) — Crisis & Emergency Communication Protocols (CPR-CRISIS-020)
+21. [21-communication-analytics-and-performance-reporting.md](file:///C:/Users/seith/StudioProjects/school_management_system/docs/school-communication-and-public-relations/analytics/21-communication-analytics-and-performance-reporting.md) — Communication Analytics & Delivery KPIs (CPR-ANL-021)
+22. [22-communication-security-privacy-and-audit.md](file:///C:/Users/seith/StudioProjects/school_management_system/docs/school-communication-and-public-relations/security-and-privacy/22-communication-security-privacy-and-audit.md) — Security Controls, Recipient Privacy & Audit Trails (CPR-SEC-022)
+23. [23-communication-apis-domain-events-and-integrations.md](file:///C:/Users/seith/StudioProjects/school_management_system/docs/school-communication-and-public-relations/integrations/23-communication-apis-domain-events-and-integrations.md) — REST APIs (`/api/v1/communications/`) & Domain Events (CPR-INT-023)
+24. [24-communication-database-schema-and-data-dictionary.md](file:///C:/Users/seith/StudioProjects/school_management_system/docs/school-communication-and-public-relations/database/24-communication-database-schema-and-data-dictionary.md) — Database Schema & Prisma Entity Models (CPR-DB-024)
+25. [25-ai-powered-communication-assistance-and-governance.md](file:///C:/Users/seith/StudioProjects/school_management_system/docs/school-communication-and-public-relations/ai-governance/25-ai-powered-communication-assistance-and-governance.md) — AI Drafting Assistance & Human Sign-off Guardrails (CPR-AI-025)
+26. [26-communication-ux-accessibility-and-mobile-operations.md](file:///C:/Users/seith/StudioProjects/school_management_system/docs/school-communication-and-public-relations/ui-ux/26-communication-ux-accessibility-and-mobile-operations.md) — Liquid Glass Workspaces & WCAG 2.2 AA Accessibility (CPR-UX-026)
+27. [27-communication-testing-registers-uat-and-acceptance.md](file:///C:/Users/seith/StudioProjects/school_management_system/docs/school-communication-and-public-relations/testing/27-communication-testing-registers-uat-and-acceptance.md) — Master Registers, Operational Templates & UAT Framework (CPR-QA-027)
+28. [28-antigravity-communication-implementation-prompt.md](file:///C:/Users/seith/StudioProjects/school_management_system/docs/school-communication-and-public-relations/prompts/28-antigravity-communication-implementation-prompt.md) — Antigravity Master Execution Prompt

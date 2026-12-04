@@ -1,0 +1,157 @@
+// SaaS Control Plane Schema (public schema)
+// ADR-002: Separate PostgreSQL schema per tenant school
+// Database: PostgreSQL 16+
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/platform-client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum PlatformRole {
+  SUPER_ADMIN
+  PLATFORM_OPERATIONS
+  BILLING_ADMIN
+  SUPPORT_ENGINEER
+}
+
+enum TenantStatus {
+  PROVISIONING
+  ACTIVE
+  SUSPENDED
+  ARCHIVED
+}
+
+enum SubscriptionStatus {
+  TRIAL
+  ACTIVE
+  PAST_DUE
+  CANCELLED
+}
+
+model SubscriptionPlan {
+  id              String   @id @default(uuid())
+  code            String   @unique
+  name            String
+  maxStudents     Int      @default(2000)
+  maxStaff        Int      @default(250)
+  maxStorageGb    Int      @default(50)
+  monthlyPriceUsd Decimal  @default(0.00) @db.Decimal(10, 2)
+  features        Json?
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  tenants Tenant[]
+
+  @@map("subscription_plans")
+}
+
+model Tenant {
+  id                 String             @id @default(uuid())
+  slug               String             @unique
+  schemaName         String             @unique
+  schoolName         String
+  campusCode         String             @unique
+  tagline            String             @default("Autonomous AI-Powered School Management System")
+  logoUrl            String?
+  primaryColorHex    String             @default("#1E3A8A")
+  currencyCode       String             @default("PKR")
+  timezone           String             @default("Asia/Karachi")
+  defaultLanguage    String             @default("EN")
+  contactEmail       String?
+  contactPhone       String?
+  address            String?
+  status             TenantStatus       @default(PROVISIONING)
+  subscriptionStatus SubscriptionStatus @default(TRIAL)
+  planId             String?
+  plan               SubscriptionPlan?  @relation(fields: [planId], references: [id], onDelete: SetNull)
+  trialEndsAt        DateTime?
+  provisionedAt      DateTime?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  domains          TenantDomain[]
+  provisioningLogs TenantProvisioningLog[]
+
+  @@index([status])
+  @@map("tenants")
+}
+
+model TenantDomain {
+  id         String   @id @default(uuid())
+  tenantId   String
+  tenant     Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  domain     String   @unique
+  isPrimary  Boolean  @default(false)
+  isVerified Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@map("tenant_domains")
+}
+
+model PlatformUser {
+  id           String       @id @default(uuid())
+  email        String       @unique
+  passwordHash String
+  fullName     String
+  role         PlatformRole @default(PLATFORM_OPERATIONS)
+  status       String       @default("ACTIVE")
+  lastLoginAt  DateTime?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  auditLogs PlatformAuditLog[]
+  sessions  PlatformSession[]
+
+  @@map("platform_users")
+}
+
+model PlatformSession {
+  id                String       @id @default(uuid())
+  platformUserId    String
+  platformUser      PlatformUser @relation(fields: [platformUserId], references: [id], onDelete: Cascade)
+  familyId          String
+  tokenHash         String       @unique
+  userAgent         String?
+  ipAddress         String?
+  expiresAt         DateTime
+  revokedAt         DateTime?
+  replacedByTokenId String?
+  createdAt         DateTime     @default(now())
+
+  @@index([platformUserId, revokedAt])
+  @@index([familyId])
+  @@map("platform_sessions")
+}
+
+model TenantProvisioningLog {
+  id        String   @id @default(uuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  step      String
+  status    String
+  message   String
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  @@index([tenantId, createdAt])
+  @@map("tenant_provisioning_logs")
+}
+
+model PlatformAuditLog {
+  id             String        @id @default(uuid())
+  platformUserId String?
+  platformUser   PlatformUser? @relation(fields: [platformUserId], references: [id], onDelete: SetNull)
+  tenantId       String?
+  action         String
+  details        Json?
+  createdAt      DateTime      @default(now())
+
+  @@index([tenantId, createdAt])
+  @@map("platform_audit_logs")
+}

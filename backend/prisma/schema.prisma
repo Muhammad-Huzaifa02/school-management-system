@@ -1,0 +1,726 @@
+// Tenant-Isolated Prisma Schema for Autonomous AI-Powered School Management System
+// ADR-002: Deployed inside isolated schema `tenant_<slug>` per school
+// ADR-005: Exact Decimal precision for monetary and academic mark columns
+// Database: PostgreSQL 16+
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  OWNER
+  PRINCIPAL
+  VICE_PRINCIPAL
+  TEACHER
+  ACCOUNTANT
+  ADMISSIONS_OFFICER
+  EXAM_CONTROLLER
+  EXAMINATION_CONTROLLER
+  LIBRARIAN
+  TRANSPORT_MANAGER
+  STUDENT
+  PARENT
+  HR_MANAGER
+  DEPARTMENT_HEAD
+  ACADEMIC_COORDINATOR
+  RECRUITMENT_OFFICER
+  STAFF_DEVELOPMENT_OFFICER
+  AUDITOR
+  SYSTEM_ADMINISTRATOR
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum StudentStatus {
+  ACTIVE
+  INACTIVE
+  TRANSFERRED
+  GRADUATED
+  ENROLLED
+}
+
+enum AdmissionStage {
+  INQUIRY
+  UNDER_REVIEW
+  DOCUMENTS_VERIFIED
+  PRINCIPAL_APPROVED
+  ENROLLED
+  REJECTED
+  CONFIRMED
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+  LEAVE
+}
+
+enum ChallanStatus {
+  UNPAID
+  PAID
+  PARTIALLY_PAID
+  OVERDUE
+}
+
+enum PaymentMethod {
+  CASH
+  BANK_TRANSFER
+  CHEQUE
+  ONLINE
+  BANK_DEPOSIT
+}
+
+enum StaffStatus {
+  ACTIVE
+  ON_LEAVE
+  RESIGNED
+}
+
+enum LeaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum AuditSeverity {
+  INFO
+  WARNING
+  CRITICAL
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum OutboxStatus {
+  PENDING
+  PROCESSING
+  PUBLISHED
+  FAILED
+}
+
+// ==========================================
+// 1. AUTHENTICATION & USERS
+// ==========================================
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  passwordHash String
+  fullName     String
+  phone        String?
+  role         UserRole
+  department   String
+  campus       String    @default("Main Campus")
+  status       String    @default("ACTIVE")
+  avatarUrl    String?
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  auditLogs           AuditLog[]
+  staffProfile        StaffProfile?
+  recordedExpenses    Expense[]             @relation("ExpenseRecorder")
+  approvedExpenses    Expense[]             @relation("ExpenseApprover")
+  sessions            UserSession[]
+  passwordResetTokens PasswordResetToken[]
+  grantedDelegations  AuthorityDelegation[] @relation("DelegationGrantor")
+  receivedDelegations AuthorityDelegation[] @relation("DelegationRecipient")
+
+  @@map("users")
+}
+
+model UserSession {
+  id                String    @id @default(uuid())
+  userId            String
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  familyId          String
+  tokenHash         String    @unique
+  userAgent         String?
+  ipAddress         String?
+  expiresAt         DateTime
+  revokedAt         DateTime?
+  replacedByTokenId String?
+  createdAt         DateTime  @default(now())
+
+  @@index([userId, revokedAt])
+  @@index([familyId])
+  @@map("user_sessions")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, expiresAt])
+  @@map("password_reset_tokens")
+}
+
+model AuthorityDelegation {
+  id              String    @id @default(uuid())
+  delegatorId     String
+  delegator       User      @relation("DelegationGrantor", fields: [delegatorId], references: [id], onDelete: Cascade)
+  delegateId      String
+  delegate        User      @relation("DelegationRecipient", fields: [delegateId], references: [id], onDelete: Cascade)
+  permissionCodes String[]
+  scopeType       String    @default("INSTITUTION")
+  scopeId         String?
+  startsAt        DateTime
+  endsAt          DateTime
+  revokedAt       DateTime?
+  approvedById    String?
+  reason          String?
+  createdAt       DateTime  @default(now())
+
+  @@index([delegateId, revokedAt, startsAt, endsAt])
+  @@map("authority_delegations")
+}
+
+// ==========================================
+// 2. ACADEMIC STRUCTURE (Classes, Sections, Subjects)
+// ==========================================
+model AcademicClass {
+  id             String               @id @default(uuid())
+  name           String               @unique
+  gradeLevel     Int                  @default(10)
+  sections       ClassSection[]
+  students       Student[]
+  timetableSlots TimetableSlot[]
+  homeworks      HomeworkAssignment[]
+  examSchedules  ExamSchedule[]
+  feeChallans    FeeChallan[]
+
+  @@map("academic_classes")
+}
+
+model ClassSection {
+  id             String               @id @default(uuid())
+  name           String
+  classId        String
+  class          AcademicClass        @relation(fields: [classId], references: [id], onDelete: Cascade)
+  students       Student[]
+  timetableSlots TimetableSlot[]
+  homeworks      HomeworkAssignment[]
+
+  @@unique([classId, name])
+  @@map("class_sections")
+}
+
+model Subject {
+  id             String               @id @default(uuid())
+  code           String               @unique
+  name           String
+  description    String?
+  timetableSlots TimetableSlot[]
+  homeworks      HomeworkAssignment[]
+  examSchedules  ExamSchedule[]
+
+  @@map("subjects")
+}
+
+// ==========================================
+// 3. STUDENTS & ADMISSIONS
+// ==========================================
+model Student {
+  id                 String         @id @default(uuid())
+  admissionNumber    String         @unique
+  grNumber           String         @unique
+  rollNumber         String
+  fullName           String
+  gender             Gender
+  dateOfBirth        DateTime       @db.Date
+  bloodGroup         String?
+  classId            String
+  class              AcademicClass  @relation(fields: [classId], references: [id])
+  sectionId          String?
+  section            ClassSection?  @relation(fields: [sectionId], references: [id])
+  customTuitionFee   Decimal?       @db.Decimal(14, 2)
+  bFormNumber        String?        @unique
+  guardianName       String
+  guardianRelation   String         @default("Father")
+  guardianCnic       String
+  guardianPhone      String
+  guardianEmail      String?
+  emergencyContact   String?
+  residentialAddress String
+  admissionDate      DateTime       @default(now())
+  academicSession    String         @default("2026-2027")
+  status             StudentStatus  @default(ENROLLED)
+  admissionStage     AdmissionStage @default(CONFIRMED)
+
+  documents             StudentDocument[]
+  attendanceRecords     AttendanceRecord[]
+  feeChallans           FeeChallan[]
+  examResults           ExamResult[]
+  borrowedBooks         BookIssueRecord[]
+  transportSubscription TransportSubscription?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([classId, sectionId])
+  @@index([admissionNumber])
+  @@map("students")
+}
+
+model StudentDocument {
+  id           String   @id @default(uuid())
+  studentId    String
+  student      Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  documentName String
+  documentUrl  String
+  isVerified   Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  @@map("student_documents")
+}
+
+// ==========================================
+// 4. ACADEMICS, ATTENDANCE & TIMETABLE
+// ==========================================
+model AttendanceRecord {
+  id           String           @id @default(uuid())
+  studentId    String
+  student      Student          @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  date         DateTime         @db.Date
+  status       AttendanceStatus @default(PRESENT)
+  remarks      String?
+  recordedById String?
+
+  @@unique([studentId, date])
+  @@map("attendance_records")
+}
+
+model TimetableSlot {
+  id            String               @id @default(uuid())
+  classId       String
+  class         AcademicClass        @relation(fields: [classId], references: [id], onDelete: Cascade)
+  sectionId     String?
+  section       ClassSection?        @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  subjectId     String
+  subject       Subject              @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  teacherId     String
+  teacher       StaffProfile         @relation("TeacherTimetable", fields: [teacherId], references: [id], onDelete: Cascade)
+  dayOfWeek     Int
+  periodNumber  Int
+  roomNumber    String
+  substitutions PeriodSubstitution[]
+
+  @@map("timetable_slots")
+}
+
+model PeriodSubstitution {
+  id                String        @id @default(uuid())
+  timetableSlotId   String
+  timetableSlot     TimetableSlot @relation(fields: [timetableSlotId], references: [id], onDelete: Cascade)
+  absentTeacherId   String
+  absentTeacher     StaffProfile  @relation("AbsentTeacher", fields: [absentTeacherId], references: [id])
+  relieverTeacherId String
+  relieverTeacher   StaffProfile  @relation("RelieverTeacher", fields: [relieverTeacherId], references: [id])
+  substitutionDate  DateTime      @db.Date
+  reason            String
+  arrangedById      String?
+  createdAt         DateTime      @default(now())
+
+  @@map("period_substitutions")
+}
+
+model HomeworkAssignment {
+  id          String        @id @default(uuid())
+  classId     String
+  class       AcademicClass @relation(fields: [classId], references: [id], onDelete: Cascade)
+  sectionId   String?
+  section     ClassSection? @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  subjectId   String
+  subject     Subject       @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  teacherId   String
+  teacher     StaffProfile  @relation("TeacherHomework", fields: [teacherId], references: [id], onDelete: Cascade)
+  title       String
+  description String
+  dueDate     DateTime      @db.Date
+  createdAt   DateTime      @default(now())
+
+  @@map("homework_assignments")
+}
+
+// ==========================================
+// 5. EXAMINATIONS & RESULTS
+// ==========================================
+model ExamSchedule {
+  id            String        @id @default(uuid())
+  term          String
+  academicYear  String        @default("2026-2027")
+  classId       String
+  class         AcademicClass @relation(fields: [classId], references: [id], onDelete: Cascade)
+  subjectId     String
+  subject       Subject       @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  invigilatorId String?
+  invigilator   StaffProfile? @relation(fields: [invigilatorId], references: [id], onDelete: SetNull)
+  examDate      DateTime      @db.Date
+  timeSlot      String        @default("09:00 AM - 12:00 PM")
+  totalMarks    Int           @default(75)
+  passingMarks  Int           @default(25)
+  roomHall      String
+  results       ExamResult[]
+  createdAt     DateTime      @default(now())
+
+  @@map("exam_schedules")
+}
+
+model ExamResult {
+  id            String       @id @default(uuid())
+  scheduleId    String
+  schedule      ExamSchedule @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+  studentId     String
+  student       Student      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  marksObtained Decimal      @db.Decimal(6, 2)
+  grade         String       @default("C")
+  remarks       String?
+  enteredById   String?
+  createdAt     DateTime     @default(now())
+
+  @@unique([scheduleId, studentId])
+  @@map("exam_results")
+}
+
+// ==========================================
+// 6. FEES & FINANCIAL MANAGEMENT
+// ==========================================
+model FeeChallan {
+  id             String         @id @default(uuid())
+  challanNumber  String         @unique
+  studentId      String
+  student        Student        @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  classId        String?
+  class          AcademicClass? @relation(fields: [classId], references: [id])
+  billingMonth   String
+  issueDate      DateTime       @db.Date
+  dueDate        DateTime       @db.Date
+  tuitionFee     Decimal        @default(4500.00) @db.Decimal(14, 2)
+  labCharges     Decimal        @default(500.00) @db.Decimal(14, 2)
+  libraryCharges Decimal        @default(300.00) @db.Decimal(14, 2)
+  transportFee   Decimal        @default(0.00) @db.Decimal(14, 2)
+  arrears        Decimal        @default(0.00) @db.Decimal(14, 2)
+  lateFine       Decimal        @default(300.00) @db.Decimal(14, 2)
+  totalAmount    Decimal        @db.Decimal(14, 2)
+  status         ChallanStatus  @default(UNPAID)
+  paidDate       DateTime?
+  receiptNumber  String?
+  paymentMethod  PaymentMethod?
+  payments       FeePayment[]
+  createdAt      DateTime       @default(now())
+
+  @@index([billingMonth, status])
+  @@map("fee_challans")
+}
+
+model FeePayment {
+  id                   String        @id @default(uuid())
+  receiptNumber        String        @unique
+  challanId            String
+  challan              FeeChallan    @relation(fields: [challanId], references: [id], onDelete: Cascade)
+  amountPaid           Decimal       @db.Decimal(14, 2)
+  paymentMethod        PaymentMethod @default(CASH)
+  transactionReference String?
+  bankName             String?
+  paymentDate          DateTime      @default(now())
+
+  @@map("fee_payments")
+}
+
+model Expense {
+  id                    String    @id @default(uuid())
+  title                 String
+  category              String
+  amount                Decimal   @db.Decimal(14, 2)
+  description           String?
+  vendorName            String?
+  receiptNumber         String?
+  expenseDate           DateTime  @db.Date
+  recordedById          String
+  recordedBy            User      @relation("ExpenseRecorder", fields: [recordedById], references: [id])
+  requiresOwnerApproval Boolean   @default(false)
+  isApprovedByOwner     Boolean   @default(true)
+  approvedById          String?
+  approvedBy            User?     @relation("ExpenseApprover", fields: [approvedById], references: [id])
+  approvedAt            DateTime?
+  createdAt             DateTime  @default(now())
+
+  @@map("expenses")
+}
+
+// ==========================================
+// 7. STAFF & PAYROLL
+// ==========================================
+model StaffProfile {
+  id            String      @id @default(uuid())
+  employeeCode  String      @unique
+  fullName      String
+  designation   String
+  department    String
+  qualification String
+  joiningDate   DateTime    @db.Date
+  phone         String
+  email         String      @unique
+  cnic          String      @unique
+  basicSalary   Decimal     @db.Decimal(14, 2)
+  allowances    Decimal     @default(5000.00) @db.Decimal(14, 2)
+  deductions    Decimal     @default(0.00) @db.Decimal(14, 2)
+  status        StaffStatus @default(ACTIVE)
+  userId        String?     @unique
+  user          User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  leaves                LeaveApplication[]
+  payrolls              PayrollRecord[]
+  borrowedBooks         BookIssueRecord[]
+  timetableSlots        TimetableSlot[]      @relation("TeacherTimetable")
+  homeworks             HomeworkAssignment[] @relation("TeacherHomework")
+  absentSubstitutions   PeriodSubstitution[] @relation("AbsentTeacher")
+  relieverSubstitutions PeriodSubstitution[] @relation("RelieverTeacher")
+  invigilatedExams      ExamSchedule[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("staff_profiles")
+}
+
+model LeaveApplication {
+  id           String       @id @default(uuid())
+  staffId      String
+  staff        StaffProfile @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  leaveType    String
+  startDate    DateTime     @db.Date
+  endDate      DateTime     @db.Date
+  reason       String
+  status       LeaveStatus  @default(PENDING)
+  approvedById String?
+  approvedAt   DateTime?
+  createdAt    DateTime     @default(now())
+
+  @@map("leave_applications")
+}
+
+model PayrollRecord {
+  id          String       @id @default(uuid())
+  staffId     String
+  staff       StaffProfile @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  salaryMonth String
+  basicSalary Decimal      @db.Decimal(14, 2)
+  allowances  Decimal      @db.Decimal(14, 2)
+  deductions  Decimal      @db.Decimal(14, 2)
+  netSalary   Decimal      @db.Decimal(14, 2)
+  status      String       @default("PAID")
+  createdAt   DateTime     @default(now())
+
+  @@unique([staffId, salaryMonth])
+  @@map("payroll_records")
+}
+
+// ==========================================
+// 8. LIBRARY & TRANSPORT
+// ==========================================
+model Book {
+  id              String            @id @default(uuid())
+  accessionNumber String            @unique
+  isbn            String
+  title           String
+  author          String
+  category        String
+  shelfLocation   String
+  totalCopies     Int
+  availableCopies Int
+  issueRecords    BookIssueRecord[]
+
+  @@map("books")
+}
+
+model BookIssueRecord {
+  id         String        @id @default(uuid())
+  bookId     String
+  book       Book          @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  studentId  String?
+  student    Student?      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  staffId    String?
+  staff      StaffProfile? @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  issueDate  DateTime      @default(now()) @db.Date
+  dueDate    DateTime      @db.Date
+  returnDate DateTime?     @db.Date
+  fineAmount Decimal       @default(0.00) @db.Decimal(14, 2)
+  isReturned Boolean       @default(false)
+  issuedById String?
+
+  @@map("book_issue_records")
+}
+
+model TransportVehicle {
+  id            String           @id @default(uuid())
+  vehicleNumber String           @unique
+  capacity      Int              @default(45)
+  driverName    String
+  driverPhone   String
+  routes        TransportRoute[]
+
+  @@map("transport_vehicles")
+}
+
+model TransportRoute {
+  id              String                  @id @default(uuid())
+  routeNumber     Int                     @unique
+  routeName       String                  @unique
+  vehicleId       String?
+  vehicle         TransportVehicle?       @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  morningTiming   String
+  afternoonTiming String
+  stops           String[]
+  subscriptions   TransportSubscription[]
+
+  @@map("transport_routes")
+}
+
+model TransportSubscription {
+  id          String         @id @default(uuid())
+  routeId     String
+  route       TransportRoute @relation(fields: [routeId], references: [id], onDelete: Cascade)
+  studentId   String         @unique
+  student     Student        @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  pickupStop  String
+  monthlyFare Decimal        @default(3500.00) @db.Decimal(14, 2)
+  startDate   DateTime       @db.Date
+  status      String         @default("ACTIVE")
+
+  @@map("transport_subscriptions")
+}
+
+// ==========================================
+// 9. AUDIT TRAILS & TRANSACTIONAL OUTBOX
+// ==========================================
+model AuditLog {
+  id           String        @id @default(uuid())
+  userId       String?
+  user         User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action       String
+  module       String
+  resourceId   String?
+  resourceType String?
+  details      Json?
+  severity     AuditSeverity @default(INFO)
+  timestamp    DateTime      @default(now())
+
+  @@index([module, timestamp])
+  @@map("audit_logs")
+}
+
+model OutboxEvent {
+  id            String       @id @default(uuid())
+  eventType     String
+  aggregateType String
+  aggregateId   String
+  tenantSlug    String?
+  payload       Json
+  status        OutboxStatus @default(PENDING)
+  attempts      Int          @default(0)
+  lastError     String?
+  availableAt   DateTime     @default(now())
+  publishedAt   DateTime?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  @@index([status, availableAt])
+  @@map("outbox_events")
+}
+
+// ==========================================
+// 10. CENTRALIZED APPROVAL ENGINE, NOTIFICATIONS & CONFIG
+// ==========================================
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  ESCALATED
+}
+
+enum NotificationPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+model ApprovalRequest {
+  id              String         @id @default(uuid())
+  requestCode     String         @unique
+  module          String
+  requestType     String
+  title           String
+  description     String
+  amountPkr       Decimal?       @db.Decimal(14, 2)
+  requestedById   String?
+  requestedByName String
+  assignedRole    UserRole
+  status          ApprovalStatus @default(PENDING)
+  decisionById    String?
+  decisionByName  String?
+  decisionComment String?
+  decidedAt       DateTime?
+  resourceId      String?
+  resourceType    String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  @@index([status, assignedRole])
+  @@map("approval_requests")
+}
+
+model Notification {
+  id          String               @id @default(uuid())
+  targetRole  UserRole?
+  recipientId String?
+  title       String
+  message     String
+  channel     String               @default("IN_APP")
+  priority    NotificationPriority @default(NORMAL)
+  isRead      Boolean              @default(false)
+  actionRoute String?
+  createdAt   DateTime             @default(now())
+
+  @@index([targetRole, isRead])
+  @@map("notifications")
+}
+
+model SchoolConfig {
+  id                       String   @id @default("singleton")
+  schoolName               String   @default("Swiss Science School")
+  tagline                  String   @default("Autonomous AI-Powered School Management System")
+  campusCode               String   @default("SSS-MAIN-01")
+  address                  String   @default("Main Campus")
+  phone                    String   @default("+92 42 0000000")
+  email                    String   @default("info@swissscienceschool.edu.pk")
+  logoUrl                  String?
+  primaryColorHex          String   @default("#1E3A8A")
+  currencyCode             String   @default("PKR")
+  timezone                 String   @default("Asia/Karachi")
+  academicSession          String   @default("2026-2027")
+  expenseOwnerThresholdPkr Decimal  @default(50000.00) @db.Decimal(14, 2)
+  defaultLateFinePkr       Decimal  @default(300.00) @db.Decimal(14, 2)
+  challanDueDayOfMonth     Int      @default(10)
+  defaultLanguage          String   @default("EN")
+  whatsappEnabled          Boolean  @default(true)
+  emailEnabled             Boolean  @default(true)
+  updatedAt                DateTime @updatedAt
+
+  @@map("school_config")
+}

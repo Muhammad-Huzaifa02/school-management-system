@@ -1,0 +1,13 @@
+erDiagram
+    ACADEMIC_SESSIONS ||--o{ SECTIONS : contains
+    CLASSES ||--o{ SECTIONS : contains
+    CLASSES ||--o{ CLASS_SUBJECTS : offers
+    SUBJECTS ||--o{ CLASS_SUBJECTS : included
+    STAFF_MEMBERS ||--o{ TEACHER_ASSIGNMENTS : teaches
+    CLASS_SUBJECTS ||--o{ TEACHER_ASSIGNMENTS : assigned
+    TIMETABLES ||--o{ TIMETABLE_ENTRIES : contains
+    EXAMINATIONS ||--o{ EXAMINATION_SUBJECTS : includes
+    EXAMINATION_SUBJECTS ||--o{ EXAMINATION_MARKS : records
+    STUDENTS ||--o{ EXAMINATION_MARKS : receives
+    EXAMINATIONS ||--o{ EXAMINATION_RESULTS : produces
+    STUDENTS ||--o{ EXAMINATION_RESULTS : receives
