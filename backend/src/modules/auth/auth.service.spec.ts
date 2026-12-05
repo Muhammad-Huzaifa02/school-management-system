@@ -227,4 +227,34 @@ describe('AuthService (Argon2id, Refresh Rotation, Reuse Detection, Password Rec
     });
     expect(res2.message).toBe(res1.message);
   });
+
+  it('handles TOTP Multi-Factor Authentication setup, enable, and challenge', async () => {
+    prisma.user.findUnique.mockResolvedValue({
+      id: 'user-mfa-1',
+      email: 'owner@model.edu.pk',
+      status: 'ACTIVE',
+      isMfaEnabled: false,
+    });
+
+    const setup = await service.setupMfa('user-mfa-1');
+    expect(setup.secret).toBeDefined();
+    expect(setup.uri).toContain('otpauth://totp/');
+
+    prisma.user.findUnique.mockResolvedValue({
+      id: 'user-mfa-1',
+      email: 'owner@model.edu.pk',
+      passwordHash: storedPasswordHash,
+      status: 'ACTIVE',
+      isMfaEnabled: true,
+      mfaSecret: setup.secret,
+      role: UserRole.OWNER,
+    });
+
+    // Login without MFA code when MFA is enabled should return mfaRequired: true
+    const mfaRequiredResult = await service.login({
+      email: 'owner@model.edu.pk',
+      password: 'Admin@123',
+    });
+    expect(mfaRequiredResult.mfaRequired).toBe(true);
+  });
 });

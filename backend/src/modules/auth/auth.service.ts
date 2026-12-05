@@ -19,9 +19,15 @@ import {
 import { getValidatedEnv } from '../../config/env.validation';
 import { PrismaService } from '../../prisma/prisma.service';
 import { TenantContext } from '../tenancy/tenant-context';
+import {
+  generateTotpSecret,
+  generateTotpUri,
+  verifyTotpToken,
+} from '../../common/security/totp.util';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { LoginDto } from './dto/login.dto';
+import { MfaEnableDto, MfaVerifyDto } from './dto/mfa.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 
 export interface SessionMeta {
@@ -60,6 +66,21 @@ export class AuthService {
     if (!isMatch) {
       await this.recordFailedLoginAudit(user.id, normalizedEmail, 'INVALID_PASSWORD', meta);
       throw new UnauthorizedException('Invalid email or password credentials.');
+    }
+
+    if (user.isMfaEnabled && user.mfaSecret) {
+      if (!loginDto.mfaCode) {
+        return {
+          mfaRequired: true,
+          message: 'Multi-Factor Authentication code required.',
+        };
+      }
+
+      const mfaValid = verifyTotpToken(user.mfaSecret, loginDto.mfaCode);
+      if (!mfaValid) {
+        await this.recordFailedLoginAudit(user.id, normalizedEmail, 'INVALID_MFA_CODE', meta);
+        throw new UnauthorizedException('Invalid MFA verification code.');
+      }
     }
 
     const env = getValidatedEnv();
@@ -524,9 +545,98 @@ export class AuthService {
         role: true,
         department: true,
         phone: true,
+        isMfaEnabled: true,
       },
       orderBy: { role: 'asc' },
     });
+  }
+
+  async setupMfa(userId: string) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user || user.status !== 'ACTIVE') {
+      throw new UnauthorizedException('User account is inactive.');
+    }
+
+    const secret = generateTotpSecret();
+    const uri = generateTotpUri(secret, user.email, 'Govt Central Model School');
+
+    return {
+      secret,
+      uri,
+      message: 'Scan URI or enter secret into authenticator app, then call /auth/mfa/enable to complete setup.',
+    };
+  }
+
+  async enableMfa(userId: string, dto: MfaEnableDto) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user || user.status !== 'ACTIVE') {
+      throw new UnauthorizedException('User account is inactive.');
+    }
+
+    const isValid = verifyTotpToken(dto.secret, dto.code);
+    if (!isValid) {
+      throw new BadRequestException('Invalid MFA verification code.');
+    }
+
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: {
+        isMfaEnabled: true,
+        mfaSecret: dto.secret,
+      },
+    });
+
+    await this.prisma.auditLog.create({
+      data: {
+        userId,
+        action: 'MFA_ENABLED',
+        module: 'AUTH',
+        resourceId: userId,
+        resourceType: 'User',
+        severity: AuditSeverity.HIGH,
+      },
+    });
+
+    return {
+      success: true,
+      message: 'Multi-Factor Authentication enabled successfully.',
+    };
+  }
+
+  async disableMfa(userId: string, dto: MfaVerifyDto) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user || user.status !== 'ACTIVE' || !user.isMfaEnabled || !user.mfaSecret) {
+      throw new BadRequestException('MFA is not currently enabled for this account.');
+    }
+
+    const isValid = verifyTotpToken(user.mfaSecret, dto.code);
+    if (!isValid) {
+      throw new BadRequestException('Invalid MFA verification code.');
+    }
+
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: {
+        isMfaEnabled: false,
+        mfaSecret: null,
+      },
+    });
+
+    await this.prisma.auditLog.create({
+      data: {
+        userId,
+        action: 'MFA_DISABLED',
+        module: 'AUTH',
+        resourceId: userId,
+        resourceType: 'User',
+        severity: AuditSeverity.HIGH,
+      },
+    });
+
+    return {
+      success: true,
+      message: 'Multi-Factor Authentication disabled successfully.',
+    };
   }
 
   private signTenantAccessToken(input: {

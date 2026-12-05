@@ -122,6 +122,8 @@ model User {
   campus       String    @default("Main Campus")
   status       String    @default("ACTIVE")
   avatarUrl    String?
+  isMfaEnabled Boolean   @default(false)
+  mfaSecret    String?
   lastLoginAt  DateTime?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt

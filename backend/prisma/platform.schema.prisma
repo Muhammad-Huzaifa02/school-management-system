@@ -101,6 +101,8 @@ model PlatformUser {
   fullName     String
   role         PlatformRole @default(PLATFORM_OPERATIONS)
   status       String       @default("ACTIVE")
+  isMfaEnabled Boolean      @default(false)
+  mfaSecret    String?
   lastLoginAt  DateTime?
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
