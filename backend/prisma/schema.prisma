@@ -329,6 +329,22 @@ model StudentDocument {
   @@map("student_documents")
 }
 
+model AdmissionInquiry {
+  id              String   @id @default(uuid())
+  applicantName   String
+  parentName      String
+  phone           String
+  email           String?
+  targetGrade     Int      @default(10)
+  status          String   @default("INQUIRY_RECEIVED")
+  remarks         String?
+  assignedOfficer String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("admission_inquiries")
+}
+
 // ==========================================
 // 4. ACADEMICS, ATTENDANCE & TIMETABLE
 // ==========================================

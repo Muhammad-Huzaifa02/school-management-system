@@ -2,6 +2,7 @@ import { Controller, Get, Post, Patch, Param, Body, Query, UseGuards } from '@ne
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { StudentsService } from './students.service';
 import { CreateStudentDto } from './dto/create-student.dto';
+import { CreateInquiryDto, PromoteStudentDto, VerifyDocumentDto } from './dto/student-actions.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
@@ -41,6 +42,22 @@ export class StudentsController {
     return this.studentsService.findAll({ status, classId, search });
   }
 
+  @Get('inquiries')
+  @Roles(UserRole.OWNER, UserRole.PRINCIPAL, UserRole.ADMISSIONS_OFFICER)
+  @RequirePermissions(Permission.STUDENT_READ)
+  @ApiOperation({ summary: 'List all prospective student admission inquiries' })
+  async getInquiries() {
+    return this.studentsService.getInquiries();
+  }
+
+  @Post('inquiries')
+  @Roles(UserRole.PRINCIPAL, UserRole.ADMISSIONS_OFFICER)
+  @RequirePermissions(Permission.STUDENT_CREATE)
+  @ApiOperation({ summary: 'Record a prospective admission inquiry' })
+  async createInquiry(@Body() dto: CreateInquiryDto, @CurrentUser('id') userId: string) {
+    return this.studentsService.createInquiry(dto, userId);
+  }
+
   @Get(':id')
   @Roles(
     UserRole.OWNER,
@@ -69,10 +86,42 @@ export class StudentsController {
     return this.studentsService.createAdmission(dto, userId);
   }
 
+  @Post(':id/promote')
+  @Roles(UserRole.PRINCIPAL, UserRole.VICE_PRINCIPAL)
+  @RequirePermissions(Permission.STUDENT_UPDATE)
+  @ApiOperation({ summary: 'Promote student to next class/section' })
+  async promoteStudent(
+    @Param('id') id: string,
+    @Body() dto: PromoteStudentDto,
+    @CurrentUser('id') userId: string,
+  ) {
+    return this.studentsService.promoteStudent(id, dto, userId);
+  }
+
+  @Post(':id/documents/verify')
+  @Roles(UserRole.PRINCIPAL, UserRole.ADMISSIONS_OFFICER)
+  @RequirePermissions(Permission.STUDENT_UPDATE)
+  @ApiOperation({ summary: 'Verify student document (B-Form, Birth Certificate, Guardian CNIC)' })
+  async verifyDocument(
+    @Param('id') id: string,
+    @Body() dto: VerifyDocumentDto,
+    @CurrentUser('id') userId: string,
+  ) {
+    return this.studentsService.verifyDocument(id, dto, userId);
+  }
+
+  @Get(':id/clearance')
+  @Roles(UserRole.OWNER, UserRole.PRINCIPAL, UserRole.ADMISSIONS_OFFICER, UserRole.ACCOUNTANT)
+  @RequirePermissions(Permission.STUDENT_READ)
+  @ApiOperation({ summary: 'Check student withdrawal/graduation clearance (fees, library, transport)' })
+  async getClearanceStatus(@Param('id') id: string) {
+    return this.studentsService.getClearanceStatus(id);
+  }
+
   @Patch(':id/status')
   @Roles(UserRole.PRINCIPAL)
   @RequirePermissions(Permission.STUDENT_ENROLL)
-  @ApiOperation({ summary: 'Update student enrollment status (Enrolled, Suspended, Graduated, Withdrawn)' })
+  @ApiOperation({ summary: 'Update student enrollment status (Enrolled, Suspended, Graduated, Withdrawn with clearance checks)' })
   async updateStatus(
     @Param('id') id: string,
     @Body('status') status: StudentStatus,
