@@ -5,6 +5,7 @@ import '../theme/app_colors.dart';
 import '../theme/liquid_glass.dart';
 import '../../features/auth/domain/user_role.dart';
 import '../../features/auth/presentation/auth_provider.dart';
+import 'global_search_dialog.dart';
 import 'responsive_layout.dart';
 
 class NavItem {
@@ -213,6 +214,42 @@ class _PortalShellState extends ConsumerState<PortalShell> {
             ],
           ),
           const Spacer(),
+
+          // Global Search Trigger (Ctrl+K)
+          InkWell(
+            onTap: () {
+              showDialog(
+                context: context,
+                builder: (context) => const GlobalSearchDialog(),
+              );
+            },
+            borderRadius: BorderRadius.circular(12),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+              decoration: BoxDecoration(
+                color: isDark ? Colors.white.withAlpha(15) : Colors.black.withAlpha(10),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: isDark ? Colors.white.withAlpha(20) : Colors.black.withAlpha(15),
+                ),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.search_rounded, size: 16, color: Colors.grey),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Search... (Ctrl+K)',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
 
           // Active Role Badge / Quick Switcher
           if (user != null) ...[
