@@ -1,7 +1,7 @@
 import * as argon2 from 'argon2';
 import { createHash, randomBytes, timingSafeEqual } from 'crypto';
 
-const ARGON2ID_OPTIONS: argon2.Options = {
+const ARGON2ID_OPTIONS: argon2.HashOptions = {
   type: argon2.argon2id,
   memoryCost: 65536, // 64 MiB
   timeCost: 3,
