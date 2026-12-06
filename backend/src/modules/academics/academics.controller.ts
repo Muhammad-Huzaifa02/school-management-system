@@ -2,6 +2,7 @@ import { Controller, Get, Post, Patch, Param, Body, Query, UseGuards } from '@ne
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { AcademicsService } from './academics.service';
 import { BatchStaffAttendanceDto, RequestAttendanceCorrectionDto } from './dto/attendance.dto';
+import { CreatePeriodConfigDto, CreateTimetableSlotDto } from './dto/timetable.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
@@ -10,18 +11,56 @@ import { Permission } from '../../common/authz/permissions';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { UserRole } from '@prisma/client';
 
-@ApiTags('Academics & Attendance')
+@ApiTags('Academics, Attendance & Timetable')
 @Controller('academics')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @ApiBearerAuth()
 export class AcademicsController {
   constructor(private readonly academicsService: AcademicsService) {}
 
+  // Period Configs
+  @Get('period-configs')
+  @RequirePermissions(Permission.TIMETABLE_READ)
+  @ApiOperation({ summary: 'List daily period schedules and break times' })
+  async getPeriodConfigs() {
+    return this.academicsService.getPeriodConfigs();
+  }
+
+  @Post('period-configs')
+  @Roles(UserRole.OWNER, UserRole.PRINCIPAL, UserRole.VICE_PRINCIPAL, UserRole.ACADEMIC_COORDINATOR)
+  @RequirePermissions(Permission.TIMETABLE_CREATE)
+  @ApiOperation({ summary: 'Create or update daily period time configuration' })
+  async createPeriodConfig(
+    @Body() dto: CreatePeriodConfigDto,
+    @CurrentUser('id') userId: string,
+  ) {
+    return this.academicsService.createPeriodConfig(dto, userId);
+  }
+
+  // Timetable
   @Get('timetable')
   @RequirePermissions(Permission.TIMETABLE_READ)
   @ApiOperation({ summary: 'Get class timetable slots' })
   async getTimetable(@Query('classId') classId?: string, @Query('day') day?: number) {
     return this.academicsService.getTimetable(classId, day !== undefined ? Number(day) : undefined);
+  }
+
+  @Post('timetable/slots')
+  @Roles(UserRole.PRINCIPAL, UserRole.VICE_PRINCIPAL, UserRole.ACADEMIC_COORDINATOR)
+  @RequirePermissions(Permission.TIMETABLE_CREATE)
+  @ApiOperation({ summary: 'Create timetable slot with automatic teacher/room/class conflict detection' })
+  async createTimetableSlot(
+    @Body() dto: CreateTimetableSlotDto,
+    @CurrentUser('id') userId: string,
+  ) {
+    return this.academicsService.createTimetableSlot(dto, userId);
+  }
+
+  @Get('timetable/teacher-workload/:teacherId')
+  @RequirePermissions(Permission.TIMETABLE_READ)
+  @ApiOperation({ summary: 'Get teacher weekly period workload and relief assignments' })
+  async getTeacherWorkload(@Param('teacherId') teacherId: string) {
+    return this.academicsService.getTeacherWorkload(teacherId);
   }
 
   // Student Attendance

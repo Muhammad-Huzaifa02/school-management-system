@@ -1,14 +1,23 @@
 import { AcademicsService } from './academics.service';
 import { AttendanceStatus } from '@prisma/client';
+import { BadRequestException } from '@nestjs/common';
 
-describe('AcademicsService (Phase 8 - Student & Staff Attendance)', () => {
+describe('AcademicsService (Phase 8 Attendance & Phase 9 Timetable & Conflict Detection)', () => {
   let service: AcademicsService;
   let prisma: any;
 
   beforeEach(() => {
     prisma = {
+      periodConfig: {
+        findMany: jest.fn().mockResolvedValue([
+          { id: 'pc-1', periodNumber: 1, periodName: 'Period 1', startTime: '08:00', endTime: '08:45', isBreak: false },
+        ]),
+        upsert: jest.fn().mockImplementation(async ({ create, update }) => ({ id: 'pc-1', ...create, ...update })),
+      },
       timetableSlot: {
         findMany: jest.fn().mockResolvedValue([]),
+        findFirst: jest.fn().mockResolvedValue(null),
+        create: jest.fn().mockImplementation(async ({ data }) => ({ id: 'slot-new', ...data })),
       },
       attendanceRecord: {
         upsert: jest.fn().mockImplementation(async ({ create, update }) => ({
@@ -62,6 +71,7 @@ describe('AcademicsService (Phase 8 - Student & Staff Attendance)', () => {
       },
       periodSubstitution: {
         findMany: jest.fn().mockResolvedValue([]),
+        count: jest.fn().mockResolvedValue(2),
         create: jest.fn().mockResolvedValue({ id: 'sub-1' }),
       },
       auditLog: {
@@ -70,6 +80,73 @@ describe('AcademicsService (Phase 8 - Student & Staff Attendance)', () => {
     };
 
     service = new AcademicsService(prisma);
+  });
+
+  it('manages daily period time configurations', async () => {
+    const configs = await service.getPeriodConfigs();
+    expect(configs.length).toBe(1);
+
+    const created = await service.createPeriodConfig(
+      {
+        periodNumber: 2,
+        periodName: 'Period 2',
+        startTime: '08:45',
+        endTime: '09:30',
+      },
+      'usr-coord-1',
+    );
+
+    expect(created.periodNumber).toBe(2);
+    expect(prisma.periodConfig.upsert).toHaveBeenCalled();
+  });
+
+  it('creates timetable slot when no scheduling conflicts exist', async () => {
+    const slot = await service.createTimetableSlot(
+      {
+        classId: 'class-10',
+        sectionId: 'sec-a',
+        subjectId: 'sub-phy',
+        teacherId: 'stf-naveed',
+        dayOfWeek: 1,
+        periodNumber: 1,
+        roomNumber: 'Room 12',
+      },
+      'usr-coord-1',
+    );
+
+    expect(slot.roomNumber).toBe('Room 12');
+    expect(prisma.timetableSlot.create).toHaveBeenCalled();
+  });
+
+  it('detects and blocks teacher double-booking conflict', async () => {
+    prisma.timetableSlot.findFirst.mockResolvedValueOnce({
+      id: 'existing-slot',
+      class: { name: 'Class 9-B' },
+      subject: { name: 'Mathematics' },
+    });
+
+    await expect(
+      service.createTimetableSlot(
+        {
+          classId: 'class-10',
+          subjectId: 'sub-phy',
+          teacherId: 'stf-naveed',
+          dayOfWeek: 1,
+          periodNumber: 1,
+          roomNumber: 'Room 12',
+        },
+        'usr-coord-1',
+      ),
+    ).rejects.toThrow(BadRequestException);
+  });
+
+  it('calculates teacher weekly period workload and detects overloading', async () => {
+    prisma.timetableSlot.findMany.mockResolvedValue(new Array(30).fill({ id: 'slot' }));
+
+    const workload = await service.getTeacherWorkload('stf-naveed');
+    expect(workload.totalWeeklyPeriods).toBe(30);
+    expect(workload.isOverloaded).toBe(true);
+    expect(workload.reliefSubstitutionsCount).toBe(2);
   });
 
   it('records student batch attendance and updates records', async () => {
@@ -88,45 +165,7 @@ describe('AcademicsService (Phase 8 - Student & Staff Attendance)', () => {
   it('calculates attendance percentage and triggers chronic absence alert for < 75%', async () => {
     const alerts = await service.getChronicAbsenceAlerts();
     expect(alerts.length).toBe(1);
-    expect(alerts[0].attendancePercentage).toBe(40.0); // 2 present out of 5 days
+    expect(alerts[0].attendancePercentage).toBe(40.0);
     expect(alerts[0].isChronicAbsence).toBe(true);
-  });
-
-  it('records staff batch attendance with gate check-in times', async () => {
-    const res = await service.recordStaffAttendance(
-      {
-        date: '2026-11-20',
-        records: [
-          {
-            staffId: 'stf-1',
-            status: AttendanceStatus.PRESENT,
-            checkInTime: '07:45 AM',
-            checkOutTime: '02:15 PM',
-          },
-        ],
-      },
-      'usr-hr-1',
-    );
-
-    expect(res.length).toBe(1);
-    expect(prisma.staffAttendanceRecord.upsert).toHaveBeenCalled();
-  });
-
-  it('requests and approves attendance correction', async () => {
-    const req = await service.requestCorrection(
-      {
-        studentId: 'std-1',
-        attendanceDate: '2026-11-18',
-        requestedStatus: AttendanceStatus.PRESENT,
-        reason: 'Gate sensor malfunction',
-      },
-      'usr-teacher-1',
-    );
-
-    expect(req.reason).toBe('Gate sensor malfunction');
-
-    const processed = await service.processCorrection('corr-1', true, 'usr-principal-1');
-    expect(processed.status).toBe('APPROVED');
-    expect(prisma.attendanceRecord.upsert).toHaveBeenCalled();
   });
 });

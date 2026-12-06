@@ -5,11 +5,56 @@ import {
   BatchStaffAttendanceDto,
   RequestAttendanceCorrectionDto,
 } from './dto/attendance.dto';
+import {
+  CreatePeriodConfigDto,
+  CreateTimetableSlotDto,
+} from './dto/timetable.dto';
 
 @Injectable()
 export class AcademicsService {
   constructor(private prisma: PrismaService) {}
 
+  // Period Configurations
+  async getPeriodConfigs() {
+    return this.prisma.periodConfig.findMany({
+      orderBy: { periodNumber: 'asc' },
+    });
+  }
+
+  async createPeriodConfig(dto: CreatePeriodConfigDto, userId: string) {
+    const config = await this.prisma.periodConfig.upsert({
+      where: { periodNumber: dto.periodNumber },
+      update: {
+        periodName: dto.periodName,
+        startTime: dto.startTime,
+        endTime: dto.endTime,
+        isBreak: dto.isBreak ?? false,
+      },
+      create: {
+        periodNumber: dto.periodNumber,
+        periodName: dto.periodName,
+        startTime: dto.startTime,
+        endTime: dto.endTime,
+        isBreak: dto.isBreak ?? false,
+      },
+    });
+
+    await this.prisma.auditLog.create({
+      data: {
+        userId,
+        action: 'PERIOD_CONFIG_UPDATED',
+        module: 'ACADEMICS',
+        resourceId: config.id,
+        resourceType: 'PeriodConfig',
+        details: { periodNumber: config.periodNumber, periodName: config.periodName },
+        severity: AuditSeverity.LOW,
+      },
+    });
+
+    return config;
+  }
+
+  // Timetable Schedules & Conflict Detection
   async getTimetable(classId?: string, dayOfWeek?: number) {
     const where: any = {};
     if (classId) where.classId = classId;
@@ -25,6 +70,115 @@ export class AcademicsService {
       },
       orderBy: [{ dayOfWeek: 'asc' }, { periodNumber: 'asc' }],
     });
+  }
+
+  async createTimetableSlot(dto: CreateTimetableSlotDto, userId: string) {
+    // 1. Conflict Check: Teacher Double-Booking
+    const teacherConflict = await this.prisma.timetableSlot.findFirst({
+      where: {
+        teacherId: dto.teacherId,
+        dayOfWeek: dto.dayOfWeek,
+        periodNumber: dto.periodNumber,
+      },
+      include: { class: true, subject: true },
+    });
+
+    if (teacherConflict) {
+      throw new BadRequestException(
+        `Teacher Conflict: Teacher is already assigned to ${teacherConflict.class.name} (${teacherConflict.subject.name}) at Day ${dto.dayOfWeek}, Period ${dto.periodNumber}.`,
+      );
+    }
+
+    // 2. Conflict Check: Room Double-Booking
+    const roomConflict = await this.prisma.timetableSlot.findFirst({
+      where: {
+        roomNumber: dto.roomNumber,
+        dayOfWeek: dto.dayOfWeek,
+        periodNumber: dto.periodNumber,
+      },
+      include: { class: true },
+    });
+
+    if (roomConflict) {
+      throw new BadRequestException(
+        `Room Conflict: Room '${dto.roomNumber}' is already occupied by ${roomConflict.class.name} at Day ${dto.dayOfWeek}, Period ${dto.periodNumber}.`,
+      );
+    }
+
+    // 3. Conflict Check: Class/Section Slot Occupation
+    const classConflict = await this.prisma.timetableSlot.findFirst({
+      where: {
+        classId: dto.classId,
+        sectionId: dto.sectionId ?? null,
+        dayOfWeek: dto.dayOfWeek,
+        periodNumber: dto.periodNumber,
+      },
+      include: { subject: true },
+    });
+
+    if (classConflict) {
+      throw new BadRequestException(
+        `Class Conflict: Class section already has ${classConflict.subject.name} assigned at Day ${dto.dayOfWeek}, Period ${dto.periodNumber}.`,
+      );
+    }
+
+    // 4. Create Timetable Slot
+    const slot = await this.prisma.timetableSlot.create({
+      data: {
+        classId: dto.classId,
+        sectionId: dto.sectionId,
+        subjectId: dto.subjectId,
+        teacherId: dto.teacherId,
+        dayOfWeek: dto.dayOfWeek,
+        periodNumber: dto.periodNumber,
+        roomNumber: dto.roomNumber,
+      },
+      include: {
+        class: true,
+        section: true,
+        subject: true,
+        teacher: { select: { fullName: true, employeeCode: true } },
+      },
+    });
+
+    await this.prisma.auditLog.create({
+      data: {
+        userId,
+        action: 'TIMETABLE_SLOT_CREATED',
+        module: 'ACADEMICS',
+        resourceId: slot.id,
+        resourceType: 'TimetableSlot',
+        details: { classId: slot.classId, dayOfWeek: slot.dayOfWeek, periodNumber: slot.periodNumber },
+        severity: AuditSeverity.MEDIUM,
+      },
+    });
+
+    return slot;
+  }
+
+  async getTeacherWorkload(teacherId: string) {
+    const slots = await this.prisma.timetableSlot.findMany({
+      where: { teacherId },
+      include: {
+        class: true,
+        section: true,
+        subject: true,
+      },
+      orderBy: [{ dayOfWeek: 'asc' }, { periodNumber: 'asc' }],
+    });
+
+    const reliefCount = await this.prisma.periodSubstitution.count({
+      where: { relieverTeacherId: teacherId },
+    });
+
+    return {
+      teacherId,
+      totalWeeklyPeriods: slots.length,
+      maxRecommendedPeriods: 28,
+      isOverloaded: slots.length > 28,
+      reliefSubstitutionsCount: reliefCount,
+      timetableSlots: slots,
+    };
   }
 
   // Student Attendance
@@ -218,7 +372,6 @@ export class AcademicsService {
       },
     });
 
-    // If approved, update the actual attendance record
     if (isApproved) {
       if (req.studentId) {
         await this.prisma.attendanceRecord.upsert({

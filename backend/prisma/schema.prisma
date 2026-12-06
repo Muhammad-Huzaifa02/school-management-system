@@ -408,7 +408,20 @@ model TimetableSlot {
   roomNumber    String
   substitutions PeriodSubstitution[]
 
+  @@unique([classId, sectionId, dayOfWeek, periodNumber])
   @@map("timetable_slots")
+}
+
+model PeriodConfig {
+  id           String   @id @default(uuid())
+  periodNumber Int      @unique
+  periodName   String
+  startTime    String
+  endTime      String
+  isBreak      Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  @@map("period_configs")
 }
 
 model PeriodSubstitution {
