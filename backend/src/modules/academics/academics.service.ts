@@ -1,6 +1,10 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
-import { AttendanceStatus } from '@prisma/client';
+import { AttendanceStatus, AuditSeverity } from '@prisma/client';
+import {
+  BatchStaffAttendanceDto,
+  RequestAttendanceCorrectionDto,
+} from './dto/attendance.dto';
 
 @Injectable()
 export class AcademicsService {
@@ -23,6 +27,7 @@ export class AcademicsService {
     });
   }
 
+  // Student Attendance
   async recordAttendance(
     classId: string,
     sectionId: string,
@@ -62,11 +67,217 @@ export class AcademicsService {
         module: 'ACADEMICS',
         resourceType: 'AttendanceRecord',
         details: { classId, sectionId, date, count: records.length },
-        severity: 'LOW',
+        severity: AuditSeverity.LOW,
       },
     });
 
     return results;
+  }
+
+  async getStudentAttendanceSummary(classId?: string) {
+    const students = await this.prisma.student.findMany({
+      where: classId ? { classId } : {},
+      include: {
+        class: true,
+        section: true,
+        attendanceRecords: true,
+      },
+    });
+
+    return students.map((std) => {
+      const totalDays = std.attendanceRecords.length;
+      const presentDays = std.attendanceRecords.filter(
+        (r) => r.status === AttendanceStatus.PRESENT || r.status === AttendanceStatus.LATE,
+      ).length;
+      const percentage = totalDays > 0 ? (presentDays / totalDays) * 100 : 100.0;
+
+      return {
+        studentId: std.id,
+        admissionNumber: std.admissionNumber,
+        fullName: std.fullName,
+        className: std.class.name,
+        sectionName: std.section?.name ?? '',
+        totalDays,
+        presentDays,
+        attendancePercentage: Math.round(percentage * 10) / 10,
+        isChronicAbsence: percentage < 75.0 && totalDays >= 5,
+      };
+    });
+  }
+
+  async getChronicAbsenceAlerts() {
+    const summary = await this.getStudentAttendanceSummary();
+    return summary.filter((s) => s.isChronicAbsence);
+  }
+
+  // Staff Attendance
+  async recordStaffAttendance(dto: BatchStaffAttendanceDto, userId: string) {
+    const targetDate = new Date(dto.date);
+    const results = [];
+
+    for (const item of dto.records) {
+      const att = await this.prisma.staffAttendanceRecord.upsert({
+        where: {
+          staffId_date: {
+            staffId: item.staffId,
+            date: targetDate,
+          },
+        },
+        update: {
+          status: item.status,
+          checkInTime: item.checkInTime,
+          checkOutTime: item.checkOutTime,
+          remarks: item.remarks,
+          recordedById: userId,
+        },
+        create: {
+          staffId: item.staffId,
+          date: targetDate,
+          status: item.status,
+          checkInTime: item.checkInTime,
+          checkOutTime: item.checkOutTime,
+          remarks: item.remarks,
+          recordedById: userId,
+        },
+      });
+      results.push(att);
+    }
+
+    await this.prisma.auditLog.create({
+      data: {
+        userId,
+        action: 'STAFF_ATTENDANCE_RECORDED',
+        module: 'ACADEMICS',
+        resourceType: 'StaffAttendanceRecord',
+        details: { date: dto.date, count: dto.records.length },
+        severity: AuditSeverity.MEDIUM,
+      },
+    });
+
+    return results;
+  }
+
+  async getStaffAttendance(dateStr?: string) {
+    const targetDate = dateStr ? new Date(dateStr) : new Date();
+    return this.prisma.staffAttendanceRecord.findMany({
+      where: { date: targetDate },
+      include: { staff: true },
+      orderBy: { staff: { employeeCode: 'asc' } },
+    });
+  }
+
+  // Attendance Corrections
+  async requestCorrection(dto: RequestAttendanceCorrectionDto, userId: string) {
+    if (!dto.studentId && !dto.staffId) {
+      throw new BadRequestException('Either studentId or staffId must be provided.');
+    }
+
+    const req = await this.prisma.attendanceCorrectionRequest.create({
+      data: {
+        studentId: dto.studentId,
+        staffId: dto.staffId,
+        attendanceDate: new Date(dto.attendanceDate),
+        requestedStatus: dto.requestedStatus,
+        reason: dto.reason,
+        requestedById: userId,
+        status: 'PENDING',
+      },
+    });
+
+    await this.prisma.auditLog.create({
+      data: {
+        userId,
+        action: 'ATTENDANCE_CORRECTION_REQUESTED',
+        module: 'ACADEMICS',
+        resourceId: req.id,
+        resourceType: 'AttendanceCorrectionRequest',
+        details: { reason: dto.reason, attendanceDate: dto.attendanceDate },
+        severity: AuditSeverity.LOW,
+      },
+    });
+
+    return req;
+  }
+
+  async processCorrection(requestId: string, isApproved: boolean, userId: string) {
+    const req = await this.prisma.attendanceCorrectionRequest.findUnique({
+      where: { id: requestId },
+    });
+
+    if (!req) {
+      throw new NotFoundException(`Correction request ${requestId} not found.`);
+    }
+
+    const nextStatus = isApproved ? 'APPROVED' : 'REJECTED';
+    const updated = await this.prisma.attendanceCorrectionRequest.update({
+      where: { id: requestId },
+      data: {
+        status: nextStatus,
+        approvedById: userId,
+        approvedAt: new Date(),
+      },
+    });
+
+    // If approved, update the actual attendance record
+    if (isApproved) {
+      if (req.studentId) {
+        await this.prisma.attendanceRecord.upsert({
+          where: {
+            studentId_date: {
+              studentId: req.studentId,
+              date: req.attendanceDate,
+            },
+          },
+          update: {
+            status: req.requestedStatus,
+            remarks: `Corrected: ${req.reason}`,
+            recordedById: userId,
+          },
+          create: {
+            studentId: req.studentId,
+            date: req.attendanceDate,
+            status: req.requestedStatus,
+            remarks: `Corrected: ${req.reason}`,
+            recordedById: userId,
+          },
+        });
+      } else if (req.staffId) {
+        await this.prisma.staffAttendanceRecord.upsert({
+          where: {
+            staffId_date: {
+              staffId: req.staffId,
+              date: req.attendanceDate,
+            },
+          },
+          update: {
+            status: req.requestedStatus,
+            remarks: `Corrected: ${req.reason}`,
+            recordedById: userId,
+          },
+          create: {
+            staffId: req.staffId,
+            date: req.attendanceDate,
+            status: req.requestedStatus,
+            remarks: `Corrected: ${req.reason}`,
+            recordedById: userId,
+          },
+        });
+      }
+    }
+
+    await this.prisma.auditLog.create({
+      data: {
+        userId,
+        action: 'ATTENDANCE_CORRECTION_PROCESSED',
+        module: 'ACADEMICS',
+        resourceId: req.id,
+        resourceType: 'AttendanceCorrectionRequest',
+        details: { result: nextStatus },
+        severity: AuditSeverity.MEDIUM,
+      },
+    });
+
+    return updated;
   }
 
   async getHomework(classId?: string) {
@@ -106,7 +317,7 @@ export class AcademicsService {
         resourceId: homework.id,
         resourceType: 'HomeworkAssignment',
         details: { title: homework.title, classId: homework.classId },
-        severity: 'LOW',
+        severity: AuditSeverity.LOW,
       },
     });
 
@@ -147,7 +358,7 @@ export class AcademicsService {
         resourceId: sub.id,
         resourceType: 'PeriodSubstitution',
         details: { reason: data.reason },
-        severity: 'LOW',
+        severity: AuditSeverity.LOW,
       },
     });
 

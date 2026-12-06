@@ -361,6 +361,38 @@ model AttendanceRecord {
   @@map("attendance_records")
 }
 
+model StaffAttendanceRecord {
+  id           String           @id @default(uuid())
+  staffId      String
+  staff        StaffProfile     @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  date         DateTime         @db.Date
+  status       AttendanceStatus @default(PRESENT)
+  checkInTime  String?
+  checkOutTime String?
+  remarks      String?
+  recordedById String?
+  createdAt    DateTime         @default(now())
+
+  @@unique([staffId, date])
+  @@map("staff_attendance_records")
+}
+
+model AttendanceCorrectionRequest {
+  id              String           @id @default(uuid())
+  studentId       String?
+  staffId         String?
+  attendanceDate  DateTime         @db.Date
+  requestedStatus AttendanceStatus
+  reason          String
+  status          String           @default("PENDING")
+  requestedById   String
+  approvedById    String?
+  approvedAt      DateTime?
+  createdAt       DateTime         @default(now())
+
+  @@map("attendance_correction_requests")
+}
+
 model TimetableSlot {
   id            String               @id @default(uuid())
   classId       String
@@ -542,6 +574,7 @@ model StaffProfile {
 
   leaves                LeaveApplication[]
   payrolls              PayrollRecord[]
+  attendanceRecords     StaffAttendanceRecord[]
   borrowedBooks         BookIssueRecord[]
   timetableSlots        TimetableSlot[]      @relation("TeacherTimetable")
   homeworks             HomeworkAssignment[] @relation("TeacherHomework")

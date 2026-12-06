@@ -1,6 +1,7 @@
-import { Controller, Get, Post, Body, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Param, Body, Query, UseGuards } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { AcademicsService } from './academics.service';
+import { BatchStaffAttendanceDto, RequestAttendanceCorrectionDto } from './dto/attendance.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
@@ -9,7 +10,7 @@ import { Permission } from '../../common/authz/permissions';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { UserRole } from '@prisma/client';
 
-@ApiTags('Academics')
+@ApiTags('Academics & Attendance')
 @Controller('academics')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @ApiBearerAuth()
@@ -23,6 +24,7 @@ export class AcademicsController {
     return this.academicsService.getTimetable(classId, day !== undefined ? Number(day) : undefined);
   }
 
+  // Student Attendance
   @Post('attendance')
   @Roles(UserRole.PRINCIPAL, UserRole.VICE_PRINCIPAL, UserRole.TEACHER)
   @RequirePermissions(Permission.ATTENDANCE_RECORD)
@@ -43,6 +45,64 @@ export class AcademicsController {
     );
   }
 
+  @Get('attendance/summary')
+  @RequirePermissions(Permission.ATTENDANCE_READ)
+  @ApiOperation({ summary: 'Get attendance percentage summary and chronic absence indicators (< 75%)' })
+  async getStudentAttendanceSummary(@Query('classId') classId?: string) {
+    return this.academicsService.getStudentAttendanceSummary(classId);
+  }
+
+  @Get('attendance/chronic-alerts')
+  @Roles(UserRole.OWNER, UserRole.PRINCIPAL, UserRole.VICE_PRINCIPAL, UserRole.ACADEMIC_COORDINATOR)
+  @RequirePermissions(Permission.ATTENDANCE_READ)
+  @ApiOperation({ summary: 'List chronic absence alerts (< 75% attendance rate)' })
+  async getChronicAbsenceAlerts() {
+    return this.academicsService.getChronicAbsenceAlerts();
+  }
+
+  // Staff Attendance
+  @Post('attendance/staff')
+  @Roles(UserRole.PRINCIPAL, UserRole.VICE_PRINCIPAL, UserRole.HR_MANAGER)
+  @RequirePermissions(Permission.ATTENDANCE_RECORD)
+  @ApiOperation({ summary: 'Record batch daily staff attendance and gate times' })
+  async recordStaffAttendance(
+    @Body() dto: BatchStaffAttendanceDto,
+    @CurrentUser('id') userId: string,
+  ) {
+    return this.academicsService.recordStaffAttendance(dto, userId);
+  }
+
+  @Get('attendance/staff')
+  @RequirePermissions(Permission.ATTENDANCE_READ)
+  @ApiOperation({ summary: 'Get staff attendance log for date' })
+  async getStaffAttendance(@Query('date') dateStr?: string) {
+    return this.academicsService.getStaffAttendance(dateStr);
+  }
+
+  // Attendance Corrections
+  @Post('attendance/corrections')
+  @RequirePermissions(Permission.ATTENDANCE_RECORD)
+  @ApiOperation({ summary: 'Request attendance record correction' })
+  async requestCorrection(
+    @Body() dto: RequestAttendanceCorrectionDto,
+    @CurrentUser('id') userId: string,
+  ) {
+    return this.academicsService.requestCorrection(dto, userId);
+  }
+
+  @Patch('attendance/corrections/:id')
+  @Roles(UserRole.PRINCIPAL, UserRole.VICE_PRINCIPAL, UserRole.HR_MANAGER)
+  @RequirePermissions(Permission.ATTENDANCE_RECORD)
+  @ApiOperation({ summary: 'Approve or reject attendance correction request' })
+  async processCorrection(
+    @Param('id') id: string,
+    @Body('isApproved') isApproved: boolean,
+    @CurrentUser('id') userId: string,
+  ) {
+    return this.academicsService.processCorrection(id, isApproved, userId);
+  }
+
+  // Homework
   @Get('homework')
   @RequirePermissions(Permission.HOMEWORK_READ)
   @ApiOperation({ summary: 'List homework assignments' })
@@ -58,6 +118,7 @@ export class AcademicsController {
     return this.academicsService.createHomework(data, userId);
   }
 
+  // Substitutions
   @Get('substitutions')
   @RequirePermissions(Permission.TIMETABLE_READ)
   @ApiOperation({ summary: 'Get teacher substitutions for date' })
