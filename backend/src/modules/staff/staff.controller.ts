@@ -1,6 +1,7 @@
-import { Controller, Get, Patch, Param, Body, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Param, Body, Query, UseGuards } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { StaffService } from './staff.service';
+import { CreateStaffDto, ApplyLeaveDto, ProcessPayrollDto } from './dto/staff.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
@@ -34,6 +35,30 @@ export class StaffController {
     return this.staffService.findAll();
   }
 
+  @Get(':id')
+  @Roles(
+    UserRole.OWNER,
+    UserRole.PRINCIPAL,
+    UserRole.VICE_PRINCIPAL,
+    UserRole.ACCOUNTANT,
+    UserRole.HR_MANAGER,
+    UserRole.DEPARTMENT_HEAD,
+    UserRole.AUDITOR,
+  )
+  @RequirePermissions(Permission.STAFF_READ)
+  @ApiOperation({ summary: 'Get full staff employment profile, leave history, and payroll records' })
+  async findOne(@Param('id') id: string) {
+    return this.staffService.findOne(id);
+  }
+
+  @Post('profile')
+  @Roles(UserRole.OWNER, UserRole.PRINCIPAL, UserRole.HR_MANAGER, UserRole.RECRUITMENT_OFFICER)
+  @RequirePermissions(Permission.STAFF_CREATE)
+  @ApiOperation({ summary: 'Onboard a new staff member profile' })
+  async createStaff(@Body() dto: CreateStaffDto, @CurrentUser('id') userId: string) {
+    return this.staffService.createStaff(dto, userId);
+  }
+
   @Get('leaves')
   @Roles(
     UserRole.OWNER,
@@ -46,6 +71,13 @@ export class StaffController {
   @ApiOperation({ summary: 'List staff leave applications' })
   async getLeaves() {
     return this.staffService.getLeaves();
+  }
+
+  @Post('leaves')
+  @RequirePermissions(Permission.STAFF_LEAVE_READ)
+  @ApiOperation({ summary: 'Submit a staff leave application' })
+  async applyLeave(@Body() dto: ApplyLeaveDto, @CurrentUser('id') userId: string) {
+    return this.staffService.applyLeave(dto, userId);
   }
 
   @Patch('leaves/:id/status')
@@ -72,5 +104,13 @@ export class StaffController {
   @ApiOperation({ summary: 'List monthly staff payroll records and pay slips' })
   async getPayrolls(@Query('month') month?: string) {
     return this.staffService.getPayrolls(month);
+  }
+
+  @Post('payrolls')
+  @Roles(UserRole.OWNER, UserRole.PRINCIPAL, UserRole.ACCOUNTANT, UserRole.HR_MANAGER)
+  @RequirePermissions(Permission.STAFF_PAYROLL_CREATE)
+  @ApiOperation({ summary: 'Process monthly staff payroll and generate pay slip' })
+  async processPayroll(@Body() dto: ProcessPayrollDto, @CurrentUser('id') userId: string) {
+    return this.staffService.processPayroll(dto, userId);
   }
 }
