@@ -785,14 +785,32 @@ model BookLossLog {
 }
 
 model TransportVehicle {
-  id            String           @id @default(uuid())
-  vehicleNumber String           @unique
-  capacity      Int              @default(45)
-  driverName    String
-  driverPhone   String
-  routes        TransportRoute[]
+  id              String                  @id @default(uuid())
+  vehicleNumber   String                  @unique
+  capacity        Int                     @default(45)
+  driverName      String
+  driverPhone     String
+  driverLicenseNo String?
+  driverCnic      String?
+  fitnessExpiry   DateTime?               @db.Date
+  routes          TransportRoute[]
+  maintenanceLogs VehicleMaintenanceLog[]
 
   @@map("transport_vehicles")
+}
+
+model VehicleMaintenanceLog {
+  id            String           @id @default(uuid())
+  vehicleId     String
+  vehicle       TransportVehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  serviceType   String
+  serviceDate   DateTime         @db.Date
+  costPkr       Decimal          @db.Decimal(14, 2)
+  vendorName    String?
+  performedById String?
+  createdAt     DateTime         @default(now())
+
+  @@map("vehicle_maintenance_logs")
 }
 
 model TransportRoute {
