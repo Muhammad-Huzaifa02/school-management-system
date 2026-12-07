@@ -558,6 +558,19 @@ model ExamResult {
   @@map("exam_results")
 }
 
+model ExamTermLock {
+  id           String   @id @default(uuid())
+  term         String
+  academicYear String   @default("2026-2027")
+  classId      String
+  isLocked     Boolean  @default(true)
+  lockedById   String
+  lockedAt     DateTime @default(now())
+
+  @@unique([term, academicYear, classId])
+  @@map("exam_term_locks")
+}
+
 // ==========================================
 // 6. FEES & FINANCIAL MANAGEMENT
 // ==========================================
