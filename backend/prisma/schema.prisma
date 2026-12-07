@@ -746,6 +746,7 @@ model Book {
   totalCopies     Int
   availableCopies Int
   issueRecords    BookIssueRecord[]
+  lossLogs        BookLossLog[]
 
   @@map("books")
 }
@@ -766,6 +767,21 @@ model BookIssueRecord {
   issuedById String?
 
   @@map("book_issue_records")
+}
+
+model BookLossLog {
+  id               String   @id @default(uuid())
+  bookId           String
+  book             Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  reportedByUserId String
+  studentId        String?
+  staffId          String?
+  reason           String
+  replacementFine  Decimal  @default(0.00) @db.Decimal(14, 2)
+  isFinePaid       Boolean  @default(false)
+  createdAt        DateTime @default(now())
+
+  @@map("book_loss_logs")
 }
 
 model TransportVehicle {
