@@ -3,6 +3,12 @@ import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { AcademicsService } from './academics.service';
 import { BatchStaffAttendanceDto, RequestAttendanceCorrectionDto } from './dto/attendance.dto';
 import { CreatePeriodConfigDto, CreateTimetableSlotDto } from './dto/timetable.dto';
+import {
+  CreateSyllabusUnitDto,
+  CreateLessonPlanDto,
+  SubmitHomeworkDto,
+  EvaluateHomeworkDto,
+} from './dto/academics-management.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
@@ -17,6 +23,50 @@ import { UserRole } from '@prisma/client';
 @ApiBearerAuth()
 export class AcademicsController {
   constructor(private readonly academicsService: AcademicsService) {}
+
+  // Syllabus Units
+  @Get('syllabus')
+  @RequirePermissions(Permission.HOMEWORK_READ)
+  @ApiOperation({ summary: 'List syllabus units and topic completion statuses' })
+  async getSyllabus(@Query('classId') classId?: string, @Query('subjectId') subjectId?: string) {
+    return this.academicsService.getSyllabus(classId, subjectId);
+  }
+
+  @Post('syllabus')
+  @Roles(UserRole.PRINCIPAL, UserRole.VICE_PRINCIPAL, UserRole.ACADEMIC_COORDINATOR, UserRole.TEACHER)
+  @RequirePermissions(Permission.HOMEWORK_CREATE)
+  @ApiOperation({ summary: 'Create syllabus unit' })
+  async createSyllabusUnit(@Body() dto: CreateSyllabusUnitDto, @CurrentUser('id') userId: string) {
+    return this.academicsService.createSyllabusUnit(dto, userId);
+  }
+
+  @Patch('syllabus/:id/status')
+  @Roles(UserRole.PRINCIPAL, UserRole.TEACHER)
+  @RequirePermissions(Permission.HOMEWORK_CREATE)
+  @ApiOperation({ summary: 'Update syllabus unit completion status (PLANNED, IN_PROGRESS, COMPLETED)' })
+  async updateSyllabusStatus(
+    @Param('id') id: string,
+    @Body('completionStatus') completionStatus: string,
+    @CurrentUser('id') userId: string,
+  ) {
+    return this.academicsService.updateSyllabusStatus(id, completionStatus, userId);
+  }
+
+  // Lesson Plans
+  @Get('lesson-plans')
+  @RequirePermissions(Permission.HOMEWORK_READ)
+  @ApiOperation({ summary: 'List teacher lesson plans' })
+  async getLessonPlans(@Query('teacherId') teacherId?: string, @Query('classId') classId?: string) {
+    return this.academicsService.getLessonPlans(teacherId, classId);
+  }
+
+  @Post('lesson-plans')
+  @Roles(UserRole.PRINCIPAL, UserRole.TEACHER)
+  @RequirePermissions(Permission.HOMEWORK_CREATE)
+  @ApiOperation({ summary: 'Submit new lesson plan' })
+  async createLessonPlan(@Body() dto: CreateLessonPlanDto, @CurrentUser('id') userId: string) {
+    return this.academicsService.createLessonPlan(dto, userId);
+  }
 
   // Period Configs
   @Get('period-configs')
@@ -141,7 +191,7 @@ export class AcademicsController {
     return this.academicsService.processCorrection(id, isApproved, userId);
   }
 
-  // Homework
+  // Homework Assignments & Submissions
   @Get('homework')
   @RequirePermissions(Permission.HOMEWORK_READ)
   @ApiOperation({ summary: 'List homework assignments' })
@@ -155,6 +205,28 @@ export class AcademicsController {
   @ApiOperation({ summary: 'Assign new homework' })
   async createHomework(@Body() data: any, @CurrentUser('id') userId: string) {
     return this.academicsService.createHomework(data, userId);
+  }
+
+  @Post('homework/submissions')
+  @RequirePermissions(Permission.HOMEWORK_READ)
+  @ApiOperation({ summary: 'Submit student homework solution' })
+  async submitHomework(@Body() dto: SubmitHomeworkDto, @CurrentUser('id') userId: string) {
+    return this.academicsService.submitHomework(dto, userId);
+  }
+
+  @Post('homework/evaluate')
+  @Roles(UserRole.PRINCIPAL, UserRole.TEACHER)
+  @RequirePermissions(Permission.HOMEWORK_CREATE)
+  @ApiOperation({ summary: 'Grade & evaluate student homework submission' })
+  async evaluateHomework(@Body() dto: EvaluateHomeworkDto, @CurrentUser('id') userId: string) {
+    return this.academicsService.evaluateHomework(dto, userId);
+  }
+
+  @Get('students/:studentId/progress')
+  @RequirePermissions(Permission.STUDENT_READ)
+  @ApiOperation({ summary: 'Get student overall learning progress (homework score avg, attendance %, submissions)' })
+  async getStudentLearningProgress(@Param('studentId') studentId: string) {
+    return this.academicsService.getStudentLearningProgress(studentId);
   }
 
   // Substitutions

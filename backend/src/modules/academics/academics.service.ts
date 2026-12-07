@@ -9,10 +9,128 @@ import {
   CreatePeriodConfigDto,
   CreateTimetableSlotDto,
 } from './dto/timetable.dto';
+import {
+  CreateSyllabusUnitDto,
+  CreateLessonPlanDto,
+  SubmitHomeworkDto,
+  EvaluateHomeworkDto,
+} from './dto/academics-management.dto';
 
 @Injectable()
 export class AcademicsService {
   constructor(private prisma: PrismaService) {}
+
+  // Syllabus Units
+  async getSyllabus(classId?: string, subjectId?: string) {
+    const where: any = {};
+    if (classId) where.classId = classId;
+    if (subjectId) where.subjectId = subjectId;
+
+    return this.prisma.syllabusUnit.findMany({
+      where,
+      include: { class: true, subject: true },
+      orderBy: [{ classId: 'asc' }, { subjectId: 'asc' }, { unitNumber: 'asc' }],
+    });
+  }
+
+  async createSyllabusUnit(dto: CreateSyllabusUnitDto, userId: string) {
+    const unit = await this.prisma.syllabusUnit.create({
+      data: {
+        classId: dto.classId,
+        subjectId: dto.subjectId,
+        unitNumber: dto.unitNumber,
+        title: dto.title,
+        description: dto.description,
+        estimatedHours: dto.estimatedHours ?? 5,
+        completionStatus: 'PLANNED',
+      },
+      include: { class: true, subject: true },
+    });
+
+    await this.prisma.auditLog.create({
+      data: {
+        userId,
+        action: 'SYLLABUS_UNIT_CREATED',
+        module: 'ACADEMICS',
+        resourceId: unit.id,
+        resourceType: 'SyllabusUnit',
+        details: { title: unit.title, unitNumber: unit.unitNumber },
+        severity: AuditSeverity.LOW,
+      },
+    });
+
+    return unit;
+  }
+
+  async updateSyllabusStatus(unitId: string, completionStatus: string, userId: string) {
+    const unit = await this.prisma.syllabusUnit.update({
+      where: { id: unitId },
+      data: { completionStatus },
+      include: { class: true, subject: true },
+    });
+
+    await this.prisma.auditLog.create({
+      data: {
+        userId,
+        action: 'SYLLABUS_STATUS_UPDATED',
+        module: 'ACADEMICS',
+        resourceId: unit.id,
+        resourceType: 'SyllabusUnit',
+        details: { title: unit.title, newStatus: completionStatus },
+        severity: AuditSeverity.LOW,
+      },
+    });
+
+    return unit;
+  }
+
+  // Lesson Plans
+  async getLessonPlans(teacherId?: string, classId?: string) {
+    const where: any = {};
+    if (teacherId) where.teacherId = teacherId;
+    if (classId) where.classId = classId;
+
+    return this.prisma.lessonPlan.findMany({
+      where,
+      include: {
+        class: true,
+        subject: true,
+        teacher: { select: { fullName: true, employeeCode: true } },
+      },
+      orderBy: { lessonDate: 'desc' },
+    });
+  }
+
+  async createLessonPlan(dto: CreateLessonPlanDto, userId: string) {
+    const plan = await this.prisma.lessonPlan.create({
+      data: {
+        classId: dto.classId,
+        subjectId: dto.subjectId,
+        teacherId: dto.teacherId,
+        topicTitle: dto.topicTitle,
+        lessonDate: new Date(dto.lessonDate),
+        learningObjectives: dto.learningObjectives,
+        teachingMethodology: dto.teachingMethodology,
+        resourcesNeeded: dto.resourcesNeeded,
+        status: 'SUBMITTED',
+      },
+      include: { class: true, subject: true },
+    });
+
+    await this.prisma.auditLog.create({
+      data: {
+        userId,
+        action: 'LESSON_PLAN_SUBMITTED',
+        module: 'ACADEMICS',
+        resourceId: plan.id,
+        resourceType: 'LessonPlan',
+        details: { topicTitle: plan.topicTitle, lessonDate: dto.lessonDate },
+        severity: AuditSeverity.LOW,
+      },
+    });
+
+    return plan;
+  }
 
   // Period Configurations
   async getPeriodConfigs() {
@@ -73,7 +191,6 @@ export class AcademicsService {
   }
 
   async createTimetableSlot(dto: CreateTimetableSlotDto, userId: string) {
-    // 1. Conflict Check: Teacher Double-Booking
     const teacherConflict = await this.prisma.timetableSlot.findFirst({
       where: {
         teacherId: dto.teacherId,
@@ -89,7 +206,6 @@ export class AcademicsService {
       );
     }
 
-    // 2. Conflict Check: Room Double-Booking
     const roomConflict = await this.prisma.timetableSlot.findFirst({
       where: {
         roomNumber: dto.roomNumber,
@@ -105,7 +221,6 @@ export class AcademicsService {
       );
     }
 
-    // 3. Conflict Check: Class/Section Slot Occupation
     const classConflict = await this.prisma.timetableSlot.findFirst({
       where: {
         classId: dto.classId,
@@ -122,7 +237,6 @@ export class AcademicsService {
       );
     }
 
-    // 4. Create Timetable Slot
     const slot = await this.prisma.timetableSlot.create({
       data: {
         classId: dto.classId,
@@ -433,6 +547,7 @@ export class AcademicsService {
     return updated;
   }
 
+  // Homework Assignments & Submissions
   async getHomework(classId?: string) {
     const where: any = {};
     if (classId) where.classId = classId;
@@ -444,6 +559,7 @@ export class AcademicsService {
         section: true,
         subject: true,
         teacher: { select: { fullName: true } },
+        submissions: { include: { student: { select: { fullName: true, rollNumber: true } } } },
       },
       orderBy: { createdAt: 'desc' },
     });
@@ -477,6 +593,114 @@ export class AcademicsService {
     return homework;
   }
 
+  async submitHomework(dto: SubmitHomeworkDto, userId: string) {
+    const hw = await this.prisma.homeworkAssignment.findUnique({ where: { id: dto.homeworkId } });
+    if (!hw) {
+      throw new NotFoundException(`Homework assignment ${dto.homeworkId} not found.`);
+    }
+
+    const isLate = new Date() > new Date(hw.dueDate);
+    const submission = await this.prisma.homeworkSubmission.upsert({
+      where: {
+        homeworkId_studentId: {
+          homeworkId: dto.homeworkId,
+          studentId: dto.studentId,
+        },
+      },
+      update: {
+        content: dto.content,
+        fileUrl: dto.fileUrl,
+        submittedAt: new Date(),
+        status: isLate ? 'LATE' : 'SUBMITTED',
+      },
+      create: {
+        homeworkId: dto.homeworkId,
+        studentId: dto.studentId,
+        content: dto.content,
+        fileUrl: dto.fileUrl,
+        submittedAt: new Date(),
+        status: isLate ? 'LATE' : 'SUBMITTED',
+      },
+    });
+
+    await this.prisma.auditLog.create({
+      data: {
+        userId,
+        action: 'HOMEWORK_SUBMITTED',
+        module: 'ACADEMICS',
+        resourceId: submission.id,
+        resourceType: 'HomeworkSubmission',
+        details: { homeworkId: dto.homeworkId, studentId: dto.studentId, isLate },
+        severity: AuditSeverity.LOW,
+      },
+    });
+
+    return submission;
+  }
+
+  async evaluateHomework(dto: EvaluateHomeworkDto, userId: string) {
+    const sub = await this.prisma.homeworkSubmission.update({
+      where: { id: dto.submissionId },
+      data: {
+        score: dto.score,
+        feedback: dto.feedback,
+        status: 'EVALUATED',
+      },
+      include: { homework: true, student: true },
+    });
+
+    await this.prisma.auditLog.create({
+      data: {
+        userId,
+        action: 'HOMEWORK_EVALUATED',
+        module: 'ACADEMICS',
+        resourceId: sub.id,
+        resourceType: 'HomeworkSubmission',
+        details: { score: dto.score, studentName: sub.student.fullName },
+        severity: AuditSeverity.LOW,
+      },
+    });
+
+    return sub;
+  }
+
+  async getStudentLearningProgress(studentId: string) {
+    const student = await this.prisma.student.findUnique({
+      where: { id: studentId },
+      include: {
+        class: true,
+        attendanceRecords: true,
+        homeworkSubmissions: { include: { homework: { include: { subject: true } } } },
+        examResults: { include: { schedule: { include: { subject: true } } } },
+      },
+    });
+
+    if (!student) {
+      throw new NotFoundException(`Student with ID ${studentId} not found.`);
+    }
+
+    const totalAttendance = student.attendanceRecords.length;
+    const presentAttendance = student.attendanceRecords.filter(
+      (r) => r.status === AttendanceStatus.PRESENT || r.status === AttendanceStatus.LATE,
+    ).length;
+    const attendancePercentage = totalAttendance > 0 ? (presentAttendance / totalAttendance) * 100 : 100.0;
+
+    const evaluatedSubmissions = student.homeworkSubmissions.filter((s) => s.status === 'EVALUATED');
+    const totalScore = evaluatedSubmissions.reduce((acc, curr) => acc + (Number(curr.score) || 0), 0);
+    const averageHomeworkScore = evaluatedSubmissions.length > 0 ? totalScore / evaluatedSubmissions.length : 0;
+
+    return {
+      studentId: student.id,
+      fullName: student.fullName,
+      className: student.class.name,
+      attendancePercentage: Math.round(attendancePercentage * 10) / 10,
+      homeworkSubmissionsCount: student.homeworkSubmissions.length,
+      evaluatedSubmissionsCount: evaluatedSubmissions.length,
+      averageHomeworkScore: Math.round(averageHomeworkScore * 10) / 10,
+    };
+  }
+
+  // Substitutions
   async getSubstitutions(date?: Date) {
     const targetDate = date || new Date();
     return this.prisma.periodSubstitution.findMany({

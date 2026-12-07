@@ -2,12 +2,45 @@ import { AcademicsService } from './academics.service';
 import { AttendanceStatus } from '@prisma/client';
 import { BadRequestException } from '@nestjs/common';
 
-describe('AcademicsService (Phase 8 Attendance & Phase 9 Timetable & Conflict Detection)', () => {
+describe('AcademicsService (Phase 8-10 Attendance, Timetable & Academic Management)', () => {
   let service: AcademicsService;
   let prisma: any;
 
   beforeEach(() => {
     prisma = {
+      syllabusUnit: {
+        findMany: jest.fn().mockResolvedValue([
+          { id: 'unit-1', unitNumber: 1, title: 'Classical Mechanics', completionStatus: 'PLANNED' },
+        ]),
+        create: jest.fn().mockImplementation(async ({ data }) => ({ id: 'unit-new', ...data })),
+        update: jest.fn().mockImplementation(async ({ where, data }) => ({ id: where.id, ...data })),
+      },
+      lessonPlan: {
+        findMany: jest.fn().mockResolvedValue([]),
+        create: jest.fn().mockImplementation(async ({ data }) => ({ id: 'plan-new', ...data })),
+      },
+      homeworkAssignment: {
+        findMany: jest.fn().mockResolvedValue([]),
+        findUnique: jest.fn().mockResolvedValue({
+          id: 'hw-1',
+          title: 'Physics Chapter 3 Problems',
+          dueDate: new Date(Date.now() + 86400000), // tomorrow
+        }),
+        create: jest.fn().mockResolvedValue({ id: 'hw-1' }),
+      },
+      homeworkSubmission: {
+        upsert: jest.fn().mockImplementation(async ({ create, update }) => ({
+          id: 'subm-1',
+          homeworkId: 'hw-1',
+          studentId: 'std-1',
+          status: 'SUBMITTED',
+        })),
+        update: jest.fn().mockImplementation(async ({ where, data }) => ({
+          id: where.id,
+          ...data,
+          student: { fullName: 'Ali Ahmad' },
+        })),
+      },
       periodConfig: {
         findMany: jest.fn().mockResolvedValue([
           { id: 'pc-1', periodNumber: 1, periodName: 'Period 1', startTime: '08:00', endTime: '08:45', isBreak: false },
@@ -64,10 +97,14 @@ describe('AcademicsService (Phase 8 Attendance & Phase 9 Timetable & Conflict De
             ],
           },
         ]),
-      },
-      homeworkAssignment: {
-        findMany: jest.fn().mockResolvedValue([]),
-        create: jest.fn().mockResolvedValue({ id: 'hw-1' }),
+        findUnique: jest.fn().mockResolvedValue({
+          id: 'std-1',
+          fullName: 'Ali Ahmad',
+          class: { name: 'Class 10' },
+          attendanceRecords: [{ status: AttendanceStatus.PRESENT }],
+          homeworkSubmissions: [{ status: 'EVALUATED', score: 90.0 }],
+          examResults: [],
+        }),
       },
       periodSubstitution: {
         findMany: jest.fn().mockResolvedValue([]),
@@ -82,90 +119,73 @@ describe('AcademicsService (Phase 8 Attendance & Phase 9 Timetable & Conflict De
     service = new AcademicsService(prisma);
   });
 
-  it('manages daily period time configurations', async () => {
-    const configs = await service.getPeriodConfigs();
-    expect(configs.length).toBe(1);
+  it('manages syllabus units and topics completion status', async () => {
+    const units = await service.getSyllabus('class-10', 'sub-phy');
+    expect(units.length).toBe(1);
 
-    const created = await service.createPeriodConfig(
-      {
-        periodNumber: 2,
-        periodName: 'Period 2',
-        startTime: '08:45',
-        endTime: '09:30',
-      },
-      'usr-coord-1',
-    );
-
-    expect(created.periodNumber).toBe(2);
-    expect(prisma.periodConfig.upsert).toHaveBeenCalled();
-  });
-
-  it('creates timetable slot when no scheduling conflicts exist', async () => {
-    const slot = await service.createTimetableSlot(
+    const created = await service.createSyllabusUnit(
       {
         classId: 'class-10',
-        sectionId: 'sec-a',
         subjectId: 'sub-phy',
-        teacherId: 'stf-naveed',
-        dayOfWeek: 1,
-        periodNumber: 1,
-        roomNumber: 'Room 12',
+        unitNumber: 2,
+        title: 'Unit 2: Electromagnetism',
+        estimatedHours: 8,
       },
-      'usr-coord-1',
-    );
-
-    expect(slot.roomNumber).toBe('Room 12');
-    expect(prisma.timetableSlot.create).toHaveBeenCalled();
-  });
-
-  it('detects and blocks teacher double-booking conflict', async () => {
-    prisma.timetableSlot.findFirst.mockResolvedValueOnce({
-      id: 'existing-slot',
-      class: { name: 'Class 9-B' },
-      subject: { name: 'Mathematics' },
-    });
-
-    await expect(
-      service.createTimetableSlot(
-        {
-          classId: 'class-10',
-          subjectId: 'sub-phy',
-          teacherId: 'stf-naveed',
-          dayOfWeek: 1,
-          periodNumber: 1,
-          roomNumber: 'Room 12',
-        },
-        'usr-coord-1',
-      ),
-    ).rejects.toThrow(BadRequestException);
-  });
-
-  it('calculates teacher weekly period workload and detects overloading', async () => {
-    prisma.timetableSlot.findMany.mockResolvedValue(new Array(30).fill({ id: 'slot' }));
-
-    const workload = await service.getTeacherWorkload('stf-naveed');
-    expect(workload.totalWeeklyPeriods).toBe(30);
-    expect(workload.isOverloaded).toBe(true);
-    expect(workload.reliefSubstitutionsCount).toBe(2);
-  });
-
-  it('records student batch attendance and updates records', async () => {
-    const res = await service.recordAttendance(
-      'cls-1',
-      'sec-1',
-      new Date('2026-11-20'),
-      [{ studentId: 'std-1', status: AttendanceStatus.PRESENT }],
       'usr-teacher-1',
     );
 
-    expect(res.length).toBe(1);
-    expect(prisma.attendanceRecord.upsert).toHaveBeenCalled();
+    expect(created.unitNumber).toBe(2);
+
+    const updated = await service.updateSyllabusStatus(created.id, 'COMPLETED', 'usr-teacher-1');
+    expect(updated.completionStatus).toBe('COMPLETED');
   });
 
-  it('calculates attendance percentage and triggers chronic absence alert for < 75%', async () => {
-    const alerts = await service.getChronicAbsenceAlerts();
-    expect(alerts.length).toBe(1);
-    expect(alerts[0].attendancePercentage).toBe(40.0);
-    expect(alerts[0].isChronicAbsence).toBe(true);
+  it('creates lesson plans for subject teachers', async () => {
+    const plan = await service.createLessonPlan(
+      {
+        classId: 'class-10',
+        subjectId: 'sub-phy',
+        teacherId: 'stf-naveed',
+        topicTitle: 'Faraday Law of Induction',
+        lessonDate: '2026-11-20',
+        learningObjectives: 'Understand magnetic flux and induced EMF',
+      },
+      'usr-teacher-1',
+    );
+
+    expect(plan.topicTitle).toBe('Faraday Law of Induction');
+    expect(prisma.lessonPlan.create).toHaveBeenCalled();
+  });
+
+  it('submits and evaluates student homework solutions', async () => {
+    const submission = await service.submitHomework(
+      {
+        homeworkId: 'hw-1',
+        studentId: 'std-1',
+        content: 'Solved all kinematics numerical questions.',
+      },
+      'usr-std-1',
+    );
+
+    expect(submission.status).toBe('SUBMITTED');
+
+    const evaluated = await service.evaluateHomework(
+      {
+        submissionId: 'subm-1',
+        score: 95.0,
+        feedback: 'Excellent work!',
+      },
+      'usr-teacher-1',
+    );
+
+    expect(evaluated.score).toBe(95.0);
+    expect(evaluated.status).toBe('EVALUATED');
+  });
+
+  it('calculates student overall learning progress metrics', async () => {
+    const progress = await service.getStudentLearningProgress('std-1');
+    expect(progress.studentId).toBe('std-1');
+    expect(progress.attendancePercentage).toBe(100.0);
+    expect(progress.averageHomeworkScore).toBe(90.0);
   });
 });

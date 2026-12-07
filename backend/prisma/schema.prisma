@@ -241,6 +241,8 @@ model AcademicClass {
   students       Student[]
   timetableSlots TimetableSlot[]
   homeworks      HomeworkAssignment[]
+  syllabusUnits  SyllabusUnit[]
+  lessonPlans    LessonPlan[]
   examSchedules  ExamSchedule[]
   feeChallans    FeeChallan[]
 
@@ -267,6 +269,8 @@ model Subject {
   description    String?
   timetableSlots TimetableSlot[]
   homeworks      HomeworkAssignment[]
+  syllabusUnits  SyllabusUnit[]
+  lessonPlans    LessonPlan[]
   examSchedules  ExamSchedule[]
 
   @@map("subjects")
@@ -308,6 +312,7 @@ model Student {
   examResults           ExamResult[]
   borrowedBooks         BookIssueRecord[]
   transportSubscription TransportSubscription?
+  homeworkSubmissions   HomeworkSubmission[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -452,10 +457,65 @@ model HomeworkAssignment {
   teacher     StaffProfile  @relation("TeacherHomework", fields: [teacherId], references: [id], onDelete: Cascade)
   title       String
   description String
-  dueDate     DateTime      @db.Date
-  createdAt   DateTime      @default(now())
+  dueDate     DateTime             @db.Date
+  submissions HomeworkSubmission[]
+  createdAt   DateTime             @default(now())
 
   @@map("homework_assignments")
+}
+
+model SyllabusUnit {
+  id               String        @id @default(uuid())
+  classId          String
+  class            AcademicClass @relation(fields: [classId], references: [id], onDelete: Cascade)
+  subjectId        String
+  subject          Subject       @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  unitNumber       Int
+  title            String
+  description      String?
+  estimatedHours   Int           @default(5)
+  completionStatus String        @default("PLANNED")
+  createdAt        DateTime      @default(now())
+
+  @@map("syllabus_units")
+}
+
+model LessonPlan {
+  id                  String        @id @default(uuid())
+  classId             String
+  class               AcademicClass @relation(fields: [classId], references: [id], onDelete: Cascade)
+  subjectId           String
+  subject             Subject       @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  teacherId           String
+  teacher             StaffProfile  @relation("TeacherLessonPlan", fields: [teacherId], references: [id], onDelete: Cascade)
+  topicTitle          String
+  lessonDate          DateTime      @db.Date
+  learningObjectives  String
+  teachingMethodology String?
+  resourcesNeeded     String?
+  status              String        @default("DRAFT")
+  approvedById        String?
+  createdAt           DateTime      @default(now())
+
+  @@map("lesson_plans")
+}
+
+model HomeworkSubmission {
+  id          String             @id @default(uuid())
+  homeworkId  String
+  homework    HomeworkAssignment @relation(fields: [homeworkId], references: [id], onDelete: Cascade)
+  studentId   String
+  student     Student            @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  submittedAt DateTime           @default(now())
+  content     String?
+  fileUrl     String?
+  score       Decimal?           @db.Decimal(5, 2)
+  feedback    String?
+  status      String             @default("SUBMITTED")
+  createdAt   DateTime           @default(now())
+
+  @@unique([homeworkId, studentId])
+  @@map("homework_submissions")
 }
 
 // ==========================================
@@ -591,6 +651,7 @@ model StaffProfile {
   borrowedBooks         BookIssueRecord[]
   timetableSlots        TimetableSlot[]      @relation("TeacherTimetable")
   homeworks             HomeworkAssignment[] @relation("TeacherHomework")
+  lessonPlans           LessonPlan[]         @relation("TeacherLessonPlan")
   absentSubstitutions   PeriodSubstitution[] @relation("AbsentTeacher")
   relieverSubstitutions PeriodSubstitution[] @relation("RelieverTeacher")
   invigilatedExams      ExamSchedule[]
