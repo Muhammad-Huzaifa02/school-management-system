@@ -309,6 +309,7 @@ model Student {
   documents             StudentDocument[]
   attendanceRecords     AttendanceRecord[]
   feeChallans           FeeChallan[]
+  feeConcessions        FeeConcession[]
   examResults           ExamResult[]
   borrowedBooks         BookIssueRecord[]
   transportSubscription TransportSubscription?
@@ -574,6 +575,30 @@ model ExamTermLock {
 // ==========================================
 // 6. FEES & FINANCIAL MANAGEMENT
 // ==========================================
+model FeeCategory {
+  id            String   @id @default(uuid())
+  code          String   @unique
+  name          String
+  defaultAmount Decimal  @default(0.00) @db.Decimal(14, 2)
+  description   String?
+  createdAt     DateTime @default(now())
+
+  @@map("fee_categories")
+}
+
+model FeeConcession {
+  id             String   @id @default(uuid())
+  studentId      String
+  student        Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  concessionType String
+  percentage     Decimal  @db.Decimal(5, 2)
+  reason         String
+  approvedById   String
+  createdAt      DateTime @default(now())
+
+  @@map("fee_concessions")
+}
+
 model FeeChallan {
   id             String         @id @default(uuid())
   challanNumber  String         @unique
