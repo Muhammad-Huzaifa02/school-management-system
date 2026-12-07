@@ -937,6 +937,20 @@ model Notification {
   @@map("notifications")
 }
 
+model DocumentAsset {
+  id           String   @id @default(uuid())
+  fileName     String
+  fileSize     Int
+  mimeType     String
+  storageKey   String   @unique
+  bucketName   String   @default("gcms-private-storage")
+  uploadedById String
+  isPublic     Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  @@map("document_assets")
+}
+
 model SchoolConfig {
   id                       String   @id @default("singleton")
   schoolName               String   @default("Swiss Science School")
