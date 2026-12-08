@@ -72,7 +72,7 @@ describe('AuthController (Supertest Cross-Tenant & Session Revocation)', () => {
             tenantId: 't-1',
             slug,
             schemaName: `tenant_${slug.replace(/-/g, '_')}`,
-            schoolName: slug === 'gcms-lahore' ? 'GCMS Lahore' : 'Swiss Science School',
+            schoolName: 'Swiss Science School',
             campusCode: 'CODE-1',
             tagline: 'SMS',
             primaryColorHex: '#1E3A8A',

@@ -9,7 +9,7 @@ describe('SchoolConfigService (Phase 4 - School Administration)', () => {
       schoolConfig: {
         upsert: jest.fn().mockImplementation(async ({ create, update }) => ({
           id: 'singleton',
-          schoolName: 'Govt. Central Model School, Lahore',
+          schoolName: 'Swiss Science School',
           academicSession: '2026-2027',
           expenseOwnerThresholdPkr: 50000,
           ...update,
@@ -57,7 +57,7 @@ describe('SchoolConfigService (Phase 4 - School Administration)', () => {
 
     const updated = await service.updateConfig(
       {
-        schoolName: 'Govt. Central Model School, Lahore',
+        schoolName: 'Swiss Science School',
         academicSession: '2026-2027',
         expenseOwnerThresholdPkr: 50000,
         whatsappEnabled: true,
@@ -65,7 +65,7 @@ describe('SchoolConfigService (Phase 4 - School Administration)', () => {
       'usr-admin-1',
     );
 
-    expect(updated.schoolName).toBe('Govt. Central Model School, Lahore');
+    expect(updated.schoolName).toBe('Swiss Science School');
     expect(prisma.auditLog.create).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({

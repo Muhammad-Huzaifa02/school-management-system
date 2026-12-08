@@ -40,7 +40,7 @@ class _ApplyLeaveDialogState extends ConsumerState<ApplyLeaveDialog> {
     if (_formKey.currentState?.validate() ?? false) {
       final app = LeaveApplicationModel(
         id: 'lv-${DateTime.now().millisecondsSinceEpoch}',
-        staffId: 'GCMS-FAC-03',
+        staffId: 'SSS-FAC-03',
         staffName: _staffNameController.text.trim(),
         leaveType: _leaveType,
         startDate: _startDateController.text.trim(),

@@ -85,7 +85,7 @@ class _AIAssistantScreenState extends ConsumerState<AIAssistantScreen> {
                           ),
                         ),
                         Text(
-                          'Role-bounded operational reasoning • Govt. Central Model School, Lahore',
+                          'Role-bounded operational reasoning • Swiss Science School',
                           style: TextStyle(
                             fontSize: 12,
                             color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,

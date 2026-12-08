@@ -146,15 +146,7 @@ class SchoolConfigNotifier extends StateNotifier<SchoolConfigState> {
     }
 
     // Offline known tenant preview fallback
-    if (normalized == 'gcms-lahore') {
-      state = state.copyWith(
-        schoolName: 'Govt. Central Model School, Lahore',
-        campusCode: 'GCMS-LHR-01',
-        email: 'info@gcms.edu.pk',
-        isBackendOnline: false,
-        isSyncing: false,
-      );
-    } else if (normalized == 'swiss-science') {
+    if (normalized == 'swiss-science' || normalized == 'gcms-lahore') {
       state = state.copyWith(
         schoolName: AppConfig.defaultSchoolName,
         campusCode: 'SSS-MAIN-01',

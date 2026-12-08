@@ -53,7 +53,7 @@ class ReportCardDialog extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text(
-                          'Govt. Central Model School, Lahore',
+                          'Swiss Science School',
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w800,
@@ -225,7 +225,7 @@ class ReportCardDialog extends StatelessWidget {
                   ElevatedButton.icon(
                     onPressed: () async {
                       await Printing.layoutPdf(
-                        name: 'GCMS_ReportCard_${reportCard.rollNumber}',
+                        name: 'SSS_ReportCard_${reportCard.rollNumber}',
                         onLayout: (format) async =>
                             PdfDocumentService.generateReportCardPdf(reportCard),
                       );

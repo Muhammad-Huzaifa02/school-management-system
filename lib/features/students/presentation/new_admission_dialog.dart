@@ -121,7 +121,7 @@ class _NewAdmissionDialogState extends ConsumerState<NewAdmissionDialog> {
                               ),
                             ),
                             Text(
-                              'Govt. Central Model School, Lahore (Admissions Desk)',
+                              'Swiss Science School (Admissions Desk)',
                               style: TextStyle(fontSize: 11, color: Colors.grey),
                             ),
                           ],

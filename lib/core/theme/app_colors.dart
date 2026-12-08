@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 /// Central color definitions for the Liquid Glass design system.
-/// Tailored for Govt. Central Model School, Lahore (School ERP + LMS).
+/// Tailored for Swiss Science School (School ERP + LMS).
 class AppColors {
   // Brand & Accent Colors
   static const Color primary = Color(0xFF1E3A8A); // Royal Navy

@@ -10,10 +10,10 @@ describe('TOTP Utility (RFC 6238)', () => {
 
   it('should format a correct otpauth URI for authenticator apps', () => {
     const secret = 'JBSWY3DPEHPK3PXP';
-    const uri = generateTotpUri(secret, 'teacher@model.edu.pk', 'Govt Central Model School');
+    const uri = generateTotpUri(secret, 'teacher@model.edu.pk', 'Swiss Science School');
     expect(uri).toContain('otpauth://totp/');
     expect(uri).toContain('secret=JBSWY3DPEHPK3PXP');
-    expect(uri).toContain('Govt%20Central%20Model%20School');
+    expect(uri).toContain('Swiss%20Science%20School');
     expect(uri).toContain('teacher%40model.edu.pk');
   });
 

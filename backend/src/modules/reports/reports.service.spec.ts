@@ -8,14 +8,14 @@ describe('ReportsService (Phase 16 - Reporting, Analytics & CSV Exports)', () =>
   beforeEach(() => {
     prisma = {
       schoolConfig: {
-        findUnique: jest.fn().mockResolvedValue({ id: 'singleton', schoolName: 'Govt. Central Model School, Lahore' }),
+        findUnique: jest.fn().mockResolvedValue({ id: 'singleton', schoolName: 'Swiss Science School' }),
       },
       student: {
         count: jest.fn().mockResolvedValue(1420),
         findMany: jest.fn().mockResolvedValue([
           {
             id: 'std-1',
-            admissionNumber: 'GCMS-2026-0001',
+            admissionNumber: 'SSS-2026-0001',
             rollNumber: '01',
             fullName: 'Ali Ahmad',
             class: { name: 'Class 10' },
@@ -48,7 +48,7 @@ describe('ReportsService (Phase 16 - Reporting, Analytics & CSV Exports)', () =>
         findMany: jest.fn().mockResolvedValue([
           {
             challanNumber: 'CHL-001',
-            student: { admissionNumber: 'GCMS-2026-0001', fullName: 'Ali Ahmad', class: { name: 'Class 10' } },
+            student: { admissionNumber: 'SSS-2026-0001', fullName: 'Ali Ahmad', class: { name: 'Class 10' } },
             billingMonth: '2026-11',
             totalAmount: 5300,
             status: ChallanStatus.PAID,
@@ -81,7 +81,7 @@ describe('ReportsService (Phase 16 - Reporting, Analytics & CSV Exports)', () =>
         findMany: jest.fn().mockResolvedValue([
           {
             marksObtained: 68.0,
-            student: { admissionNumber: 'GCMS-2026-0001', fullName: 'Ali Ahmad', class: { name: 'Class 10' } },
+            student: { admissionNumber: 'SSS-2026-0001', fullName: 'Ali Ahmad', class: { name: 'Class 10' } },
             schedule: { term: 'Mid-Term 2026', totalMarks: 75, passingMarks: 25, subject: { code: 'PHY-10', name: 'Physics' } },
           },
         ]),
@@ -106,7 +106,7 @@ describe('ReportsService (Phase 16 - Reporting, Analytics & CSV Exports)', () =>
 
   it('retrieves aggregated institutional overview & KPIs', async () => {
     const overview = await service.getInstitutionalOverview();
-    expect(overview.institution).toBe('Govt. Central Model School, Lahore');
+    expect(overview.institution).toBe('Swiss Science School');
     expect(overview.kpis.totalStudents).toBe(1420);
     expect(overview.kpis.totalStaff).toBe(95);
     expect(overview.kpis.totalInvoicedPkr).toBe(5300);
@@ -145,7 +145,7 @@ describe('ReportsService (Phase 16 - Reporting, Analytics & CSV Exports)', () =>
 
     const attCsv = await service.exportAttendanceCsv();
     expect(attCsv).toContain('AdmissionNumber,RollNumber');
-    expect(attCsv).toContain('GCMS-2026-0001');
+    expect(attCsv).toContain('SSS-2026-0001');
 
     const acadCsv = await service.exportAcademicResultsCsv();
     expect(acadCsv).toContain('AdmissionNumber,StudentName');

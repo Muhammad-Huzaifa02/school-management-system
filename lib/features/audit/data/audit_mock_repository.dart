@@ -48,7 +48,7 @@ class AuditMockRepository {
         eventType: 'Disaster Recovery',
         actorName: 'BullMQ Worker',
         actorRole: 'Automated Job',
-        actionDetails: 'Daily encrypted PostgreSQL database snapshot (gcms_db_20261122.dump) pushed to S3 Private Object Storage.',
+        actionDetails: 'Daily encrypted PostgreSQL database snapshot (sss_db_20261122.dump) pushed to S3 Private Object Storage.',
         timestamp: '2026-11-22 02:00:00',
         ipAddress: '10.0.0.5 (Backend Node 1)',
         severity: AuditSeverity.info,

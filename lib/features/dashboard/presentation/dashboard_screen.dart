@@ -265,7 +265,7 @@ class DashboardScreen extends ConsumerWidget {
       case UserRole.principal:
         return Column(
           children: [
-            _buildInfoRow('Institution Status', 'Govt. Central Model School, Lahore (Single Campus)', Icons.location_city_rounded),
+            _buildInfoRow('Institution Status', 'Swiss Science School (Single Campus)', Icons.location_city_rounded),
             _buildInfoRow('Student Enrollment', '1,420 / 2,000 Capacity (71% Utilized)', Icons.people_outline),
             _buildInfoRow('Monthly Fee Realization', 'PKR 4,850,000 / 5,200,000 (93.2%)', Icons.monetization_on_outlined),
             _buildInfoRow('Overall Daily Attendance', '94.6% Students | 98.1% Teaching Staff', Icons.fact_check_outlined),

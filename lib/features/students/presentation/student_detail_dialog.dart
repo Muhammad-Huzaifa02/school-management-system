@@ -196,7 +196,7 @@ class StudentDetailDialog extends StatelessWidget {
                   OutlinedButton.icon(
                     onPressed: () async {
                       await Printing.layoutPdf(
-                        name: 'GCMS_StudentCard_${student.rollNumber}',
+                        name: 'SSS_StudentCard_${student.rollNumber}',
                         onLayout: (format) async =>
                             PdfDocumentService.generateStudentIDCardPdf(student),
                       );

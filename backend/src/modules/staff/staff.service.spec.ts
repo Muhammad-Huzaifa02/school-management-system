@@ -9,13 +9,13 @@ describe('StaffService (Phase 7 - Staff & HR Management)', () => {
     prisma = {
       staffProfile: {
         findMany: jest.fn().mockResolvedValue([
-          { id: 'stf-1', employeeCode: 'EMP-GCMS-0001', fullName: 'Dr. M. Naveed', designation: 'Senior Faculty' },
+          { id: 'stf-1', employeeCode: 'EMP-SSS-0001', fullName: 'Dr. M. Naveed', designation: 'Senior Faculty' },
         ]),
         findUnique: jest.fn().mockImplementation(async ({ where }) => {
           if (where.id === 'stf-1') {
             return {
               id: 'stf-1',
-              employeeCode: 'EMP-GCMS-0001',
+              employeeCode: 'EMP-SSS-0001',
               fullName: 'Dr. M. Naveed',
               designation: 'Senior Faculty',
               basicSalary: 85000,
@@ -67,7 +67,7 @@ describe('StaffService (Phase 7 - Staff & HR Management)', () => {
       'usr-hr-1',
     );
 
-    expect(created.employeeCode).toBe('EMP-GCMS-0011');
+    expect(created.employeeCode).toBe('EMP-SSS-0011');
     expect(prisma.staffProfile.create).toHaveBeenCalled();
     expect(prisma.auditLog.create).toHaveBeenCalledWith(
       expect.objectContaining({

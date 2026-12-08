@@ -10,14 +10,14 @@ describe('StudentsService (Phase 6 - Student and Admissions Lifecycle)', () => {
     prisma = {
       student: {
         findMany: jest.fn().mockResolvedValue([
-          { id: 'std-1', fullName: 'Ali Ahmad', admissionNumber: 'GCMS-2026-0001', status: StudentStatus.ENROLLED },
+          { id: 'std-1', fullName: 'Ali Ahmad', admissionNumber: 'SSS-2026-0001', status: StudentStatus.ENROLLED },
         ]),
         findUnique: jest.fn().mockImplementation(async ({ where }) => {
           if (where.id === 'std-1') {
             return {
               id: 'std-1',
               fullName: 'Ali Ahmad',
-              admissionNumber: 'GCMS-2026-0001',
+              admissionNumber: 'SSS-2026-0001',
               status: StudentStatus.ENROLLED,
               classId: 'class-1',
             };
@@ -84,7 +84,7 @@ describe('StudentsService (Phase 6 - Student and Admissions Lifecycle)', () => {
       'usr-admin-1',
     );
 
-    expect(res.admissionNumber).toBe('GCMS-2026-0013');
+    expect(res.admissionNumber).toBe('SSS-2026-0013');
     expect(prisma.student.create).toHaveBeenCalled();
     expect(prisma.auditLog.create).toHaveBeenCalledWith(
       expect.objectContaining({

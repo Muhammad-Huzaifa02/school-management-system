@@ -55,7 +55,7 @@ class PdfDocumentService {
           ),
           pw.SizedBox(height: 6),
           pw.Text(
-            'Govt. Central Model School, Lahore',
+            'Swiss Science School',
             textAlign: pw.TextAlign.center,
             style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10),
           ),
@@ -151,7 +151,7 @@ class PdfDocumentService {
             children: [
               // Header
               pw.Text(
-                'GOVT. CENTRAL MODEL SCHOOL, LAHORE',
+                'SWISS SCIENCE SCHOOL',
                 textAlign: pw.TextAlign.center,
                 style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold, color: PdfColors.indigo900),
               ),
@@ -291,7 +291,7 @@ class PdfDocumentService {
             crossAxisAlignment: pw.CrossAxisAlignment.stretch,
             children: [
               pw.Text(
-                'GOVT. CENTRAL MODEL SCHOOL, LAHORE',
+                'SWISS SCIENCE SCHOOL',
                 textAlign: pw.TextAlign.center,
                 style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold, color: PdfColors.indigo900),
               ),
@@ -380,7 +380,7 @@ class PdfDocumentService {
                 padding: const pw.EdgeInsets.symmetric(vertical: 2),
                 color: PdfColors.indigo900,
                 child: pw.Text(
-                  'Govt. Central Model School, Lahore',
+                  'Swiss Science School',
                   textAlign: pw.TextAlign.center,
                   style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 8, color: PdfColors.white),
                 ),

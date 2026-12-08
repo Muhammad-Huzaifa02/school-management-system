@@ -57,7 +57,7 @@ class TransportMockRepository {
         routeName: 'Route 1: Gulberg to Lower Mall',
         morningTiming: '06:45 AM - 07:35 AM',
         afternoonTiming: '01:45 PM - 02:35 PM',
-        stops: ['Main Market Gulberg', 'Liberty Roundabout', 'Ghaus-ul-Azam Road', 'Mozang Chungi', 'GCMS Lower Mall'],
+        stops: ['Main Market Gulberg', 'Liberty Roundabout', 'Ghaus-ul-Azam Road', 'Mozang Chungi', 'Swiss Science School Main Campus'],
         busAssigned: 'Bus 01 (LEA-4891)',
       ),
       TransportRoute(
@@ -65,7 +65,7 @@ class TransportMockRepository {
         routeName: 'Route 2: Model Town to Campus',
         morningTiming: '06:40 AM - 07:40 AM',
         afternoonTiming: '01:45 PM - 02:45 PM',
-        stops: ['Model Town C-Block', 'Peco Road', 'Faisal Town Roundabout', 'Canal Bank Road', 'GCMS Lower Mall'],
+        stops: ['Model Town C-Block', 'Peco Road', 'Faisal Town Roundabout', 'Canal Bank Road', 'Swiss Science School Main Campus'],
         busAssigned: 'Bus 02 (LEB-2014)',
       ),
       TransportRoute(
@@ -73,7 +73,7 @@ class TransportMockRepository {
         routeName: 'Route 3: Johar Town to Campus',
         morningTiming: '06:30 AM - 07:40 AM',
         afternoonTiming: '01:45 PM - 02:50 PM',
-        stops: ['Shaukat Khanum Chowk', 'Allah Hoo Chowk', 'Doctors Hospital', 'Thokar Niaz Baig', 'GCMS Lower Mall'],
+        stops: ['Shaukat Khanum Chowk', 'Allah Hoo Chowk', 'Doctors Hospital', 'Thokar Niaz Baig', 'Swiss Science School Main Campus'],
         busAssigned: 'Bus 03 (LEC-7712)',
       ),
     ];

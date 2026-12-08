@@ -12,7 +12,7 @@ class AIAgentService {
           id: 'msg-${DateTime.now().millisecondsSinceEpoch}',
           sender: MessageSender.ai,
           timestamp: DateTime.now(),
-          text: 'Executive Operational Summary for Govt. Central Model School, Lahore:\n\n'
+          text: 'Executive Operational Summary for Swiss Science School:\n\n'
               '• Student Attendance: 94.8% across 42 sections.\n'
               '• Fee Realization: PKR 4,850,000 / 5,200,000 (93.2% realized).\n'
               '• Staff Attendance: 98.2% present. 1 faculty substitution active.\n'

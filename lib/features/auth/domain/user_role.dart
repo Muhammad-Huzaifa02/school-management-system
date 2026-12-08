@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 
 /// The 9 approved role types defined in the SRS Specification for
-/// Govt. Central Model School, Lahore.
+/// Swiss Science School.
 enum UserRole {
   owner(
     displayName: 'Owner / Board',

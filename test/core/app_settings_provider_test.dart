@@ -25,7 +25,7 @@ void main() {
           return http.Response(
             jsonEncode({
               'slug': 'gcms-lahore',
-              'schoolName': 'Govt. Central Model School, Lahore',
+              'schoolName': 'Swiss Science School',
               'campusCode': 'GCMS-LHR-01',
               'tagline': 'Public Flagship Campus',
               'primaryColorHex': '#1E3A8A',
@@ -39,7 +39,7 @@ void main() {
         if (req.url.path.endsWith('/config')) {
           return http.Response(
             jsonEncode({
-              'schoolName': 'Govt. Central Model School, Lahore',
+              'schoolName': 'Swiss Science School',
               'expenseOwnerThresholdPkr': '75000.00',
               'defaultLateFinePkr': '400.00',
               'defaultLanguage': 'UR',
@@ -58,7 +58,7 @@ void main() {
       expect(api.tenantSlug, equals('gcms-lahore'));
       expect(
         notifier.state.schoolName,
-        equals('Govt. Central Model School, Lahore'),
+        equals('Swiss Science School'),
       );
       expect(notifier.state.expenseOwnerThresholdPkr, equals(75000));
       expect(notifier.state.defaultLateFinePkr, equals(400));

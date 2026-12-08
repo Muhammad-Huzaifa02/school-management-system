@@ -56,8 +56,8 @@ describe('ExaminationsService (Phase 11 - Examination Management & BISE Gazette)
           if (where.id === 'std-1') {
             return {
               id: 'std-1',
-              admissionNumber: 'GCMS-2026-0001',
-              grNumber: 'GCMS-2026-0001',
+              admissionNumber: 'SSS-2026-0001',
+              grNumber: 'SSS-2026-0001',
               rollNumber: '01',
               fullName: 'Zainab Bibi',
               classId: 'class-10',

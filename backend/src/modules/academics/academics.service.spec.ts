@@ -84,7 +84,7 @@ describe('AcademicsService (Phase 8-10 Attendance, Timetable & Academic Manageme
         findMany: jest.fn().mockResolvedValue([
           {
             id: 'std-1',
-            admissionNumber: 'GCMS-2026-0001',
+            admissionNumber: 'SSS-2026-0001',
             fullName: 'Ali Ahmad',
             class: { name: 'Class 10' },
             section: { name: 'A' },

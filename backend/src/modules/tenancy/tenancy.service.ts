@@ -33,8 +33,8 @@ const DEFAULT_FALLBACK_TENANTS: Record<string, Partial<TenantContextData>> = {
     defaultLanguage: 'EN',
   },
   'gcms-lahore': {
-    schoolName: 'Govt. Central Model School, Lahore',
-    campusCode: 'GCMS-LHR-01',
+    schoolName: 'Swiss Science School',
+    campusCode: 'SSS-MAIN-01',
     tagline: 'Autonomous AI-Powered School Management System',
     primaryColorHex: '#1E3A8A',
     currencyCode: 'PKR',

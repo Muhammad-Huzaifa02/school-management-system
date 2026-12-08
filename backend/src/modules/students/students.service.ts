@@ -56,7 +56,7 @@ export class StudentsService {
 
   async createAdmission(dto: CreateStudentDto, userId: string) {
     const count = await this.prisma.student.count();
-    const admissionNumber = `GCMS-2026-${String(count + 1).padStart(4, '0')}`;
+    const admissionNumber = `SSS-2026-${String(count + 1).padStart(4, '0')}`;
     const rollNumber = String(count + 1);
 
     const student = await this.prisma.student.create({

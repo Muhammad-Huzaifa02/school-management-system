@@ -39,7 +39,7 @@ export class StaffService {
 
   async createStaff(dto: CreateStaffDto, userId: string) {
     const count = await this.prisma.staffProfile.count();
-    const employeeCode = `EMP-GCMS-${String(count + 1).padStart(4, '0')}`;
+    const employeeCode = `EMP-SSS-${String(count + 1).padStart(4, '0')}`;
 
     const staff = await this.prisma.staffProfile.create({
       data: {

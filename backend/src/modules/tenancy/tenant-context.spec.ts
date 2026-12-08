@@ -69,7 +69,7 @@ describe('TenantContext & Schema Safety (ADR-002)', () => {
           ...baseCtx,
           slug: 'gcms-lahore',
           schemaName: 'tenant_gcms_lahore',
-          schoolName: 'Govt. Central Model School, Lahore',
+          schoolName: 'Swiss Science School',
           campusCode: 'GCMS-01',
         },
         async () => {

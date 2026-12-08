@@ -327,7 +327,7 @@ class _AuditScreenState extends ConsumerState<AuditScreen>
                 _buildTelemetryRow('Primary Backup Frequency', 'Daily at 02:00 AM PKT (Automated)', AppColors.primaryLight),
                 _buildTelemetryRow('Encryption Standard', 'AES-256 GCM Client-Side Encrypted', AppColors.primaryLight),
                 _buildTelemetryRow('Target Storage', 'Private S3-Compatible Object Store', AppColors.primaryLight),
-                _buildTelemetryRow('Last Backup Verification', 'gcms_db_20261122.dump (Verified Integrity)', AppColors.success),
+                _buildTelemetryRow('Last Backup Verification', 'sss_db_20261122.dump (Verified Integrity)', AppColors.success),
               ],
             ),
           ),

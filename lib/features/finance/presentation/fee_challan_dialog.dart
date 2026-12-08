@@ -110,7 +110,7 @@ class FeeChallanDialog extends StatelessWidget {
                   ElevatedButton.icon(
                     onPressed: () async {
                       await Printing.layoutPdf(
-                        name: 'GCMS_Challan_${challan.challanNumber}',
+                        name: 'SSS_Challan_${challan.challanNumber}',
                         onLayout: (format) async =>
                             PdfDocumentService.generateFeeChallanPdf(challan),
                       );
@@ -158,7 +158,7 @@ class FeeChallanDialog extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           const Text(
-            'Govt. Central Model School, Lahore',
+            'Swiss Science School',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
           ),

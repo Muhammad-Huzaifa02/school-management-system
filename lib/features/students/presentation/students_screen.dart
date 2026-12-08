@@ -579,7 +579,7 @@ class _StudentsScreenState extends ConsumerState<StudentsScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'Institutional Capacity Overview (Govt. Central Model School, Lahore)',
+                  'Institutional Capacity Overview (Swiss Science School)',
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 16),

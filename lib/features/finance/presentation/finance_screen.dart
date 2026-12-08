@@ -469,7 +469,7 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'Daily Reconciliation & Cash Book (Govt. Central Model School, Lahore)',
+                  'Daily Reconciliation & Cash Book (Swiss Science School)',
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 14),

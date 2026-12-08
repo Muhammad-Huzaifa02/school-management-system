@@ -23,7 +23,7 @@ export function generateTotpSecret(length = 20): string {
 export function generateTotpUri(
   secret: string,
   accountEmail: string,
-  issuer = 'GCMS School System',
+  issuer = 'Swiss Science School',
 ): string {
   const encodedEmail = encodeURIComponent(accountEmail);
   const encodedIssuer = encodeURIComponent(issuer);

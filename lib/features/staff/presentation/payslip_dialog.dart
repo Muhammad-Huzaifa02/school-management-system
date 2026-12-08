@@ -48,7 +48,7 @@ class PayslipDialog extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Govt. Central Model School, Lahore',
+                          'Swiss Science School',
                           style: TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.w800,
@@ -139,7 +139,7 @@ class PayslipDialog extends StatelessWidget {
                   ElevatedButton.icon(
                     onPressed: () async {
                       await Printing.layoutPdf(
-                        name: 'GCMS_PaySlip_${payroll.staffId}',
+                        name: 'SSS_PaySlip_${payroll.staffId}',
                         onLayout: (format) async =>
                             PdfDocumentService.generatePayslipPdf(payroll),
                       );
