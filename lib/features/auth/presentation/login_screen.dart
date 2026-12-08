@@ -15,7 +15,7 @@ class LoginScreen extends ConsumerStatefulWidget {
 
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _emailController =
-      TextEditingController(text: 'principal@swissscienceschool.edu.pk');
+      TextEditingController(text: 'principal@sss.edu.pk');
   final _passwordController = TextEditingController(text: r'Admin@123');
   final _formKey = GlobalKey<FormState>();
   bool _obscurePassword = true;
@@ -40,7 +40,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     ref.read(schoolConfigProvider.notifier).switchTenant(slug);
     final domain = slug == 'gcms-lahore'
         ? 'gcms.edu.pk'
-        : 'swissscienceschool.edu.pk';
+        : 'sss.edu.pk';
     _emailController.text = 'principal@$domain';
   }
 

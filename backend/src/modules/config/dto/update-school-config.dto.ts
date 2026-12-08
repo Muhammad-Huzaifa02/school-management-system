@@ -42,7 +42,7 @@ export class UpdateSchoolConfigDto {
   @IsString()
   phone?: string;
 
-  @ApiPropertyOptional({ example: 'info@swissscienceschool.edu.pk' })
+  @ApiPropertyOptional({ example: 'info@sss.edu.pk' })
   @IsOptional()
   @IsEmail()
   email?: string;

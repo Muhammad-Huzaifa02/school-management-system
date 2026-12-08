@@ -33,7 +33,7 @@ class SchoolConfigState {
     this.campusCode = 'SSS-MAIN-01',
     this.address = 'Main Campus',
     this.phone = '+92 51 0000100',
-    this.email = 'info@swissscienceschool.edu.pk',
+    this.email = 'info@sss.edu.pk',
     this.primaryColorHex = '#1E3A8A',
     this.currencyCode = 'PKR',
     this.timezone = 'Asia/Karachi',
@@ -150,7 +150,7 @@ class SchoolConfigNotifier extends StateNotifier<SchoolConfigState> {
       state = state.copyWith(
         schoolName: AppConfig.defaultSchoolName,
         campusCode: 'SSS-MAIN-01',
-        email: 'info@swissscienceschool.edu.pk',
+        email: 'info@sss.edu.pk',
         isBackendOnline: false,
         isSyncing: false,
       );

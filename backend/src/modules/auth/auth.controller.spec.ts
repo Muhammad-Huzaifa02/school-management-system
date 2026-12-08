@@ -115,7 +115,7 @@ describe('AuthController (Supertest Cross-Tenant & Session Revocation)', () => {
     sessionRevoked = false;
     mockPrisma.user.findUnique.mockResolvedValue({
       id: 'user-principal',
-      email: 'principal@swissscienceschool.edu.pk',
+      email: 'principal@sss.edu.pk',
       passwordHash: adminHash,
       fullName: 'Principal Demo',
       role: UserRole.PRINCIPAL,
@@ -136,7 +136,7 @@ describe('AuthController (Supertest Cross-Tenant & Session Revocation)', () => {
       .post('/api/v1/auth/login')
       .set('X-Tenant-Slug', 'swiss-science')
       .send({
-        email: 'principal@swissscienceschool.edu.pk',
+        email: 'principal@sss.edu.pk',
         password: 'Admin@123',
       })
       .expect(201);
@@ -160,7 +160,7 @@ describe('AuthController (Supertest Cross-Tenant & Session Revocation)', () => {
   it('rejects platform-type JWT on tenant /auth/me endpoint with 401', async () => {
     const forgedTypeToken = jwtService.sign({
       sub: 'user-principal',
-      email: 'principal@swissscienceschool.edu.pk',
+      email: 'principal@sss.edu.pk',
       role: UserRole.PRINCIPAL,
       tenantSlug: 'swiss-science',
       sid: 'sess-abc',
@@ -179,7 +179,7 @@ describe('AuthController (Supertest Cross-Tenant & Session Revocation)', () => {
       .post('/api/v1/auth/login')
       .set('X-Tenant-Slug', 'swiss-science')
       .send({
-        email: 'principal@swissscienceschool.edu.pk',
+        email: 'principal@sss.edu.pk',
         password: 'Admin@123',
       })
       .expect(201);

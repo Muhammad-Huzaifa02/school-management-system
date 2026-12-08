@@ -958,7 +958,7 @@ model SchoolConfig {
   campusCode               String   @default("SSS-MAIN-01")
   address                  String   @default("Main Campus")
   phone                    String   @default("+92 42 0000000")
-  email                    String   @default("info@swissscienceschool.edu.pk")
+  email                    String   @default("info@sss.edu.pk")
   logoUrl                  String?
   primaryColorHex          String   @default("#1E3A8A")
   currencyCode             String   @default("PKR")

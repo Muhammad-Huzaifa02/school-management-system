@@ -69,7 +69,7 @@ export class SchoolConfigService {
         campusCode: data.campusCode ?? tenant?.campusCode ?? 'SSS-MAIN-01',
         address: data.address ?? 'Main Campus',
         phone: data.phone ?? '+92 42 0000000',
-        email: data.email ?? 'info@swissscienceschool.edu.pk',
+        email: data.email ?? 'info@sss.edu.pk',
         logoUrl: data.logoUrl ?? tenant?.logoUrl ?? null,
         primaryColorHex: data.primaryColorHex ?? tenant?.primaryColorHex ?? '#1E3A8A',
         currencyCode: data.currencyCode ?? tenant?.currencyCode ?? 'PKR',

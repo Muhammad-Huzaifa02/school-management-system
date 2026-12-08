@@ -37,7 +37,7 @@ const TENANT_PROFILES: TenantSeedProfile[] = [
     schemaName: 'tenant_swiss_science',
     schoolName: 'Swiss Science School',
     campusCode: 'SSS-MAIN-01',
-    emailDomain: 'swissscienceschool.edu.pk',
+    emailDomain: 'sss.edu.pk',
     address: 'Main Science Campus, Sector H-8, Islamabad',
     phone: '+92 51 0000100',
     prefix: 'SSS',

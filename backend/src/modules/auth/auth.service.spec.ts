@@ -62,7 +62,7 @@ describe('AuthService (Argon2id, Refresh Rotation, Reuse Detection, Password Rec
   it('issues Argon2id-verified JWT + rotating refresh token + permissions on login', async () => {
     prisma.user.findUnique.mockResolvedValue({
       id: 'user-1',
-      email: 'principal@swissscienceschool.edu.pk',
+      email: 'principal@sss.edu.pk',
       passwordHash: storedPasswordHash,
       fullName: 'Principal Demo',
       role: UserRole.PRINCIPAL,
@@ -74,7 +74,7 @@ describe('AuthService (Argon2id, Refresh Rotation, Reuse Detection, Password Rec
     });
 
     const result = await service.login(
-      { email: 'principal@swissscienceschool.edu.pk', password: 'Admin@123' },
+      { email: 'principal@sss.edu.pk', password: 'Admin@123' },
       { ipAddress: '127.0.0.1' },
     );
 
@@ -90,14 +90,14 @@ describe('AuthService (Argon2id, Refresh Rotation, Reuse Detection, Password Rec
   it('rejects invalid password and records USER_LOGIN_FAILED audit event', async () => {
     prisma.user.findUnique.mockResolvedValue({
       id: 'user-1',
-      email: 'principal@swissscienceschool.edu.pk',
+      email: 'principal@sss.edu.pk',
       passwordHash: storedPasswordHash,
       status: 'ACTIVE',
     });
 
     await expect(
       service.login({
-        email: 'principal@swissscienceschool.edu.pk',
+        email: 'principal@sss.edu.pk',
         password: 'WrongPassword1',
       }),
     ).rejects.toThrow(UnauthorizedException);
@@ -124,7 +124,7 @@ describe('AuthService (Argon2id, Refresh Rotation, Reuse Detection, Password Rec
       replacedByTokenId: null,
       user: {
         id: 'user-1',
-        email: 'accountant@swissscienceschool.edu.pk',
+        email: 'accountant@sss.edu.pk',
         fullName: 'Accountant Demo',
         role: UserRole.ACCOUNTANT,
         department: 'Finance',
@@ -205,12 +205,12 @@ describe('AuthService (Argon2id, Refresh Rotation, Reuse Detection, Password Rec
   it('queues OutboxEvent on forgotPassword without leaking account existence', async () => {
     prisma.user.findUnique.mockResolvedValueOnce({
       id: 'user-1',
-      email: 'principal@swissscienceschool.edu.pk',
+      email: 'principal@sss.edu.pk',
       fullName: 'Principal',
       status: 'ACTIVE',
     });
     const res1 = await service.forgotPassword({
-      email: 'principal@swissscienceschool.edu.pk',
+      email: 'principal@sss.edu.pk',
     });
     expect(res1.success).toBe(true);
     expect(prisma.outboxEvent.create).toHaveBeenCalledWith(
@@ -223,7 +223,7 @@ describe('AuthService (Argon2id, Refresh Rotation, Reuse Detection, Password Rec
 
     prisma.user.findUnique.mockResolvedValueOnce(null);
     const res2 = await service.forgotPassword({
-      email: 'nonexistent@swissscienceschool.edu.pk',
+      email: 'nonexistent@sss.edu.pk',
     });
     expect(res2.message).toBe(res1.message);
   });

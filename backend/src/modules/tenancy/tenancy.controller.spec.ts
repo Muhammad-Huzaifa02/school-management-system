@@ -129,7 +129,7 @@ describe('TenancyController & Platform Control Plane Auth (Integration)', () => 
     const tenantOwnerJwt = jwtService.sign(
       {
         sub: 'tenant-owner-1',
-        email: 'owner@swissscienceschool.edu.pk',
+        email: 'owner@sss.edu.pk',
         role: 'OWNER',
         tenantSlug: 'swiss-science',
         sid: 'sess-tenant-1',

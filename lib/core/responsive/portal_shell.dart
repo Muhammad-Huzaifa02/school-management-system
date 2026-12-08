@@ -5,6 +5,7 @@ import '../theme/app_colors.dart';
 import '../theme/liquid_glass.dart';
 import '../../features/auth/domain/user_role.dart';
 import '../../features/auth/presentation/auth_provider.dart';
+import '../widgets/swiss_science_school_logo.dart';
 import 'global_search_dialog.dart';
 import 'responsive_layout.dart';
 
@@ -177,17 +178,8 @@ class _PortalShellState extends ConsumerState<PortalShell> {
                 onPressed: () => Scaffold.of(ctx).openDrawer(),
               ),
             ),
-          // School Crest & Branding
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [AppColors.primary, AppColors.primaryLight],
-              ),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: const Icon(Icons.school_rounded, color: Colors.white, size: 22),
-          ),
+          // School Crest & Branding Logo
+          const SwissScienceSchoolLogo(size: 28),
           const SizedBox(width: 12),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,

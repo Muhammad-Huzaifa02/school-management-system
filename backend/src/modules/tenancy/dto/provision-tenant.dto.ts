@@ -45,7 +45,7 @@ export class ProvisionTenantDto {
   @MaxLength(64)
   timezone?: string;
 
-  @ApiPropertyOptional({ example: 'info@swissscienceschool.edu.pk' })
+  @ApiPropertyOptional({ example: 'info@sss.edu.pk' })
   @IsOptional()
   @IsEmail()
   contactEmail?: string;

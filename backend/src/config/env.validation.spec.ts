@@ -10,7 +10,7 @@ describe('validateEnv', () => {
     PLATFORM_JWT_SECRET: 'distinct_platform_control_plane_secret_with_32_chars_min',
     JWT_ACCESS_EXPIRATION: '15m',
     JWT_REFRESH_EXPIRATION_DAYS: '7',
-    CORS_ORIGINS: 'https://app.swissscienceschool.edu.pk',
+    CORS_ORIGINS: 'https://app.sss.edu.pk',
     REDIS_HOST: 'redis.internal',
     REDIS_PORT: '6379',
   };
@@ -22,7 +22,7 @@ describe('validateEnv', () => {
     expect(parsed.DEFAULT_TENANT_SLUG).toBe('swiss-science');
     expect(parsed.JWT_ACCESS_EXPIRATION).toBe('15m');
     expect(parsed.JWT_REFRESH_EXPIRATION_DAYS).toBe(7);
-    expect(parsed.CORS_ORIGINS).toEqual(['https://app.swissscienceschool.edu.pk']);
+    expect(parsed.CORS_ORIGINS).toEqual(['https://app.sss.edu.pk']);
   });
 
   it('rejects weak or legacy JWT_SECRET in production', () => {
