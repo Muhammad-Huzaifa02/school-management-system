@@ -37,21 +37,6 @@ export class AiSentinelService {
       };
     }
 
-    // Fee collection query
-    if (q.includes('fee') || q.includes('collection') || q.includes('revenue') || q.includes('challan')) {
-      if (![UserRole.OWNER, UserRole.PRINCIPAL, UserRole.ACCOUNTANT].includes(user.role as any)) {
-        return {
-          message: `Notice: Financial ledger summaries are restricted to the Owner, Principal, and Accountant under institutional RBAC policy.`,
-          isActionProposed: false,
-        };
-      }
-
-      return {
-        message: `March 2026 Fee Collection Status: Total Invoiced: PKR 5,420,000 across 940 students. Collected: PKR 3,890,000 (71.8%). Unpaid Challans: 265. Late fine threshold begins on the 10th.`,
-        isActionProposed: false,
-      };
-    }
-
     // Propose Fee Reminder Broadcast (Action requiring confirmation)
     if (q.includes('broadcast') || q.includes('reminder') || q.includes('send fee sms')) {
       if (![UserRole.OWNER, UserRole.PRINCIPAL, UserRole.ACCOUNTANT].includes(user.role as any)) {
@@ -65,6 +50,21 @@ export class AiSentinelService {
         proposedActionName: 'BROADCAST_FEE_REMINDERS',
         proposedPayload: { recipientCount: 265, billingMonth: 'March 2026' },
         confirmationToken: token,
+      };
+    }
+
+    // Fee collection query
+    if (q.includes('fee') || q.includes('collection') || q.includes('revenue') || q.includes('challan')) {
+      if (![UserRole.OWNER, UserRole.PRINCIPAL, UserRole.ACCOUNTANT].includes(user.role as any)) {
+        return {
+          message: `Notice: Financial ledger summaries are restricted to the Owner, Principal, and Accountant under institutional RBAC policy.`,
+          isActionProposed: false,
+        };
+      }
+
+      return {
+        message: `March 2026 Fee Collection Status: Total Invoiced: PKR 5,420,000 across 940 students. Collected: PKR 3,890,000 (71.8%). Unpaid Challans: 265. Late fine threshold begins on the 10th.`,
+        isActionProposed: false,
       };
     }
 
