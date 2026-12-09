@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/settings/app_settings_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/liquid_glass.dart';
+import '../../../core/widgets/swiss_science_school_logo.dart';
 import '../domain/user_model.dart';
 import 'auth_provider.dart';
 
@@ -106,33 +107,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         // Crest & Heading
-                        Center(
-                          child: Container(
-                            width: 64,
-                            height: 64,
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [
-                                  AppColors.primary,
-                                  AppColors.primaryLight
-                                ],
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                              ),
-                              borderRadius: BorderRadius.circular(18),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: AppColors.primary.withAlpha(80),
-                                  blurRadius: 16,
-                                  offset: const Offset(0, 6),
-                                ),
-                              ],
-                            ),
-                            child: const Icon(
-                              Icons.school_rounded,
-                              color: Colors.white,
-                              size: 34,
-                            ),
+                        const Center(
+                          child: SwissScienceSchoolLogo(
+                            size: 64,
+                            showText: true,
                           ),
                         ),
                         const SizedBox(height: 20),

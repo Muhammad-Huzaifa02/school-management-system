@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Swiss Science School & College official emblem logo widget.
-/// Renders a vector-rendered shield crest badge or asset image.
 class SwissScienceSchoolLogo extends StatelessWidget {
   final double size;
   final bool showText;

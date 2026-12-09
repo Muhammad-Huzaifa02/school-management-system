@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/liquid_glass.dart';
+import '../../../core/widgets/swiss_science_school_logo.dart';
 import '../../../core/responsive/responsive_layout.dart';
 import '../../auth/domain/user_model.dart';
 import '../../auth/domain/user_role.dart';
@@ -129,7 +130,9 @@ class DashboardScreen extends ConsumerWidget {
               ],
             ),
           ),
-          if (ResponsiveLayout.isDesktop(context))
+          if (ResponsiveLayout.isDesktop(context)) ...[
+            const SwissScienceSchoolLogo(size: 36, showText: false),
+            const SizedBox(width: 16),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               decoration: BoxDecoration(
@@ -153,6 +156,7 @@ class DashboardScreen extends ConsumerWidget {
                 ],
               ),
             ),
+          ],
         ],
       ),
     );
