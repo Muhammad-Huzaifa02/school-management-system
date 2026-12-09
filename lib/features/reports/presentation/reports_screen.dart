@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
+import '../../../core/responsive/responsive_layout.dart';
 import '../../../core/settings/app_settings_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/liquid_glass.dart';
@@ -55,8 +56,14 @@ class ReportsScreen extends ConsumerWidget {
       _MonthlyFinanceBar('Mar', 5.42, 2.19, 94.8),
     ];
 
+    final isMobile = ResponsiveLayout.isMobile(context);
+    final isTablet = ResponsiveLayout.isTablet(context);
+
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
+      padding: EdgeInsets.symmetric(
+        horizontal: isMobile ? 12.0 : (isTablet ? 18.0 : 24.0),
+        vertical: isMobile ? 12.0 : 20.0,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
