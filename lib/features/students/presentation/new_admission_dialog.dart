@@ -31,8 +31,32 @@ class _NewAdmissionDialogState extends ConsumerState<NewAdmissionDialog> {
   final _addressController = TextEditingController(text: 'Lahore, Pakistan');
 
   String _gender = 'Male';
-  String _grade = 'Grade 9';
+  String _grade = 'Class 9th (Boys)';
   String _bloodGroup = 'B+';
+
+  static const List<String> kSwissSchoolClasses = [
+    'PG (Playgroup)',
+    'Nursery',
+    'KG (Kindergarten)',
+    'Prep',
+    'Class 1',
+    'Class 2',
+    'Class 3',
+    'Class 4',
+    'Class 5',
+    'Class 6',
+    'Class 7',
+    'Pre 9th (Boys)',
+    'Pre 9th (Girls)',
+    'Class 9th (Boys)',
+    'Class 9th (Girls)',
+    'Class 10th (Boys)',
+    'Class 10th (Girls)',
+    'Class 11th (1st Year - Boys)',
+    'Class 11th (1st Year - Girls)',
+    'Class 12th (2nd Year - Boys)',
+    'Class 12th (2nd Year - Girls)',
+  ];
 
   @override
   void dispose() {
@@ -172,14 +196,15 @@ class _NewAdmissionDialogState extends ConsumerState<NewAdmissionDialog> {
                       Expanded(
                         child: DropdownButtonFormField<String>(
                           initialValue: _grade,
-                          decoration: const InputDecoration(labelText: 'Grade Applying For'),
-                          items: List.generate(
-                            10,
-                            (i) => DropdownMenuItem(
-                              value: 'Grade ${i + 1}',
-                              child: Text('Grade ${i + 1}'),
-                            ),
-                          ),
+                          decoration: const InputDecoration(labelText: 'Grade / Class Applying For'),
+                          items: kSwissSchoolClasses
+                              .map(
+                                (c) => DropdownMenuItem(
+                                  value: c,
+                                  child: Text(c, overflow: TextOverflow.ellipsis),
+                                ),
+                              )
+                              .toList(),
                           onChanged: (v) => setState(() => _grade = v!),
                         ),
                       ),

@@ -1,24 +1,9 @@
-import {
-  PrismaClient,
-  UserRole,
-  Gender,
-  StudentStatus,
-  AdmissionStage,
-  ChallanStatus,
-  StaffStatus,
-  AuditSeverity,
-  PaymentMethod,
-} from '@prisma/client';
-import {
-  PrismaClient as PlatformPrismaClient,
-  PlatformRole,
-} from '../src/generated/platform-client';
+import { PrismaClient, UserRole, AdmissionStage, StudentStatus, AttendanceStatus, ChallanStatus, PaymentMethod } from '@prisma/client';
+import { hashPassword } from '../src/common/security/argon2.util';
+import { validateSchemaName } from '../src/modules/tenancy/tenant-context';
+import { buildSchemaDatabaseUrl } from '../src/modules/tenancy/tenant-prisma.service';
 import * as fs from 'fs';
 import * as path from 'path';
-import { hashPassword } from '../src/common/security/password.util';
-import { buildSchemaDatabaseUrl } from '../src/modules/tenancy/tenant-prisma.service';
-import { validateSchemaName } from '../src/modules/tenancy/tenant-context';
-import { getValidatedEnv } from '../src/config/env.validation';
 
 interface TenantSeedProfile {
   slug: string;
@@ -31,11 +16,11 @@ interface TenantSeedProfile {
   prefix: string;
 }
 
-const TENANT_PROFILES: TenantSeedProfile[] = [
+const TENANT_SEED_PROFILES: TenantSeedProfile[] = [
   {
     slug: 'swiss-science',
     schemaName: 'tenant_swiss_science',
-    schoolName: 'Swiss Science School',
+    schoolName: 'Swiss Science School & College',
     campusCode: 'SSS-MAIN-01',
     emailDomain: 'sss.edu.pk',
     address: 'Main Science Campus, Sector H-8, Islamabad',
@@ -105,22 +90,49 @@ async function seedTenantData(profile: TenantSeedProfile, databaseUrl: string) {
 
     const passwordHash = await hashPassword('Admin@123');
 
-    // 1. Academic Classes & Sections
-    const class10 = await prisma.academicClass.upsert({
-      where: { name: 'Grade 10' },
-      update: {},
-      create: {
-        name: 'Grade 10',
-        gradeLevel: 10,
-        sections: {
-          create: [{ name: 'A' }, { name: 'B' }],
-        },
-      },
-      include: { sections: true },
-    });
+    // 1. Academic Classes & Segregated Sections Hierarchy
+    const classSpecs = [
+      { name: 'PG (Playgroup)', level: 0, sections: ['A', 'B'] },
+      { name: 'Nursery', level: 0, sections: ['A', 'B'] },
+      { name: 'KG (Kindergarten)', level: 0, sections: ['A', 'B'] },
+      { name: 'Prep', level: 0, sections: ['A', 'B'] },
+      { name: 'Class 1', level: 1, sections: ['A', 'B'] },
+      { name: 'Class 2', level: 2, sections: ['A', 'B'] },
+      { name: 'Class 3', level: 3, sections: ['A', 'B'] },
+      { name: 'Class 4', level: 4, sections: ['A', 'B'] },
+      { name: 'Class 5', level: 5, sections: ['A', 'B'] },
+      { name: 'Class 6', level: 6, sections: ['A', 'B'] },
+      { name: 'Class 7', level: 7, sections: ['A', 'B'] },
+      { name: 'Pre 9th (Boys)', level: 8, sections: ['Boys Section A', 'Boys Section B'] },
+      { name: 'Pre 9th (Girls)', level: 8, sections: ['Girls Section A', 'Girls Section B'] },
+      { name: 'Class 9th (Boys)', level: 9, sections: ['Boys Section A', 'Boys Section B'] },
+      { name: 'Class 9th (Girls)', level: 9, sections: ['Girls Section A', 'Girls Section B'] },
+      { name: 'Class 10th (Boys)', level: 10, sections: ['Boys Section A', 'Boys Section B'] },
+      { name: 'Class 10th (Girls)', level: 10, sections: ['Girls Section A', 'Girls Section B'] },
+      { name: 'Class 11th (1st Year - Boys)', level: 11, sections: ['Boys Pre-Medical', 'Boys Pre-Engineering', 'Boys ICS'] },
+      { name: 'Class 11th (1st Year - Girls)', level: 11, sections: ['Girls Pre-Medical', 'Girls Pre-Engineering', 'Girls ICS'] },
+      { name: 'Class 12th (2nd Year - Boys)', level: 12, sections: ['Boys Pre-Medical', 'Boys Pre-Engineering', 'Boys ICS'] },
+      { name: 'Class 12th (2nd Year - Girls)', level: 12, sections: ['Girls Pre-Medical', 'Girls Pre-Engineering', 'Girls ICS'] },
+    ];
 
-    const sec10A = class10.sections.find((s) => s.name === 'A')!;
-    const sec10B = class10.sections.find((s) => s.name === 'B')!;
+    const createdClasses: Record<string, any> = {};
+    for (const spec of classSpecs) {
+      createdClasses[spec.name] = await prisma.academicClass.upsert({
+        where: { name: spec.name },
+        update: {},
+        create: {
+          name: spec.name,
+          gradeLevel: spec.level,
+          sections: {
+            create: spec.sections.map((secName) => ({ name: secName })),
+          },
+        },
+        include: { sections: true },
+      });
+    }
+
+    const class10Boys = createdClasses['Class 10th (Boys)'];
+    const sec10BoysA = class10Boys.sections.find((s: any) => s.name === 'Boys Section A')!;
 
     // 2. Subjects
     const subjectsData = [
@@ -129,6 +141,9 @@ async function seedTenantData(profile: TenantSeedProfile, databaseUrl: string) {
       { code: 'CHEM-10', name: 'Chemistry' },
       { code: 'ENG-10', name: 'English' },
       { code: 'COMP-10', name: 'Computer Science' },
+      { code: 'BIO-10', name: 'Biology' },
+      { code: 'URDU-10', name: 'Urdu' },
+      { code: 'ISL-10', name: 'Islamiat' },
     ];
     const createdSubjects: Record<string, any> = {};
     for (const sub of subjectsData) {
@@ -139,7 +154,7 @@ async function seedTenantData(profile: TenantSeedProfile, databaseUrl: string) {
       });
     }
 
-    // 3. Role Accounts (Synthetic dev fixtures only)
+    // 3. Role Accounts
     const usersData = [
       {
         email: `owner@${profile.emailDomain}`,
@@ -169,369 +184,120 @@ async function seedTenantData(profile: TenantSeedProfile, databaseUrl: string) {
         email: `accounts@${profile.emailDomain}`,
         fullName: `${profile.prefix} Accountant (Demo)`,
         role: UserRole.ACCOUNTANT,
-        department: 'Accounts & Finance',
+        department: 'Finance & Accounts',
       },
       {
         email: `admissions@${profile.emailDomain}`,
         fullName: `${profile.prefix} Admissions Officer (Demo)`,
         role: UserRole.ADMISSIONS_OFFICER,
-        department: 'Admissions Office',
+        department: 'Admissions Desk',
       },
       {
         email: `teacher@${profile.emailDomain}`,
         fullName: `${profile.prefix} Senior Faculty (Demo)`,
         role: UserRole.TEACHER,
-        department: 'Faculty of Sciences',
+        department: 'Science Department',
       },
       {
         email: `library@${profile.emailDomain}`,
         fullName: `${profile.prefix} Librarian (Demo)`,
         role: UserRole.LIBRARIAN,
-        department: 'Central Library',
+        department: 'Library Operations',
       },
       {
         email: `transport@${profile.emailDomain}`,
-        fullName: `${profile.prefix} Transport Coordinator (Demo)`,
+        fullName: `${profile.prefix} Transport Manager (Demo)`,
         role: UserRole.TRANSPORT_MANAGER,
-        department: 'Transport & Logistics',
+        department: 'Fleet & Logistics',
       },
     ];
 
-    const createdUsers: Record<string, any> = {};
     for (const u of usersData) {
-      createdUsers[u.role] = await prisma.user.upsert({
+      await prisma.user.upsert({
         where: { email: u.email },
-        update: {
-          fullName: u.fullName,
-          role: u.role,
-          department: u.department,
-          campus: profile.schoolName,
-        },
+        update: { role: u.role, fullName: u.fullName },
         create: {
           email: u.email,
+          passwordHash,
           fullName: u.fullName,
           role: u.role,
           department: u.department,
-          campus: profile.schoolName,
-          passwordHash,
+          status: 'ACTIVE',
         },
       });
     }
 
-    // 4. Staff Profile
-    const teacherUser = createdUsers[UserRole.TEACHER];
-    const teacherProfile = await prisma.staffProfile.upsert({
-      where: { employeeCode: `${profile.prefix}-FAC-01` },
-      update: {},
-      create: {
-        employeeCode: `${profile.prefix}-FAC-01`,
-        fullName: teacherUser.fullName,
-        designation: 'Senior Secondary Teacher (Physics)',
-        department: 'Sciences',
-        qualification: 'M.Sc. Physics',
-        joiningDate: new Date('2020-09-01'),
-        phone: '+92 300 0000101',
-        email: teacherUser.email,
-        cnic: `00000-0000101-${profile.prefix === 'SSS' ? '1' : '2'}`,
-        basicSalary: 78000,
-        allowances: 12000,
-        deductions: 4500,
-        status: StaffStatus.ACTIVE,
-        userId: teacherUser.id,
-      },
-    });
+    // 4. Sample Students with Segregated Class Assignment
+    const sampleStudents = [
+      { name: 'Muhammad Ali', gr: 'SSS-2026-0001', gender: 'MALE', className: 'Class 10th (Boys)', secName: 'Boys Section A' },
+      { name: 'Zainab Bibi', gr: 'SSS-2026-0002', gender: 'FEMALE', className: 'Class 10th (Girls)', secName: 'Girls Section A' },
+      { name: 'Hamza Khan', gr: 'SSS-2026-0003', gender: 'MALE', className: 'Class 11th (1st Year - Boys)', secName: 'Boys Pre-Medical' },
+      { name: 'Ayesha Fatima', gr: 'SSS-2026-0004', gender: 'FEMALE', className: 'Class 11th (1st Year - Girls)', secName: 'Girls Pre-Medical' },
+    ];
 
-    // 5. Synthetic Students
-    const student1 = await prisma.student.upsert({
-      where: { grNumber: `${profile.prefix}-GR-2026-0001` },
-      update: {},
-      create: {
-        admissionNumber: `${profile.prefix}-2026-0001`,
-        grNumber: `${profile.prefix}-GR-2026-0001`,
-        rollNumber: '10-A-01',
-        fullName: 'Demo Student Alpha',
-        gender: Gender.MALE,
-        dateOfBirth: new Date('2010-04-12'),
-        bloodGroup: 'B+',
-        classId: class10.id,
-        sectionId: sec10A.id,
-        bFormNumber: `${profile.prefix}-BF-0001`,
-        guardianName: 'Demo Guardian Alpha',
-        guardianCnic: '00000-0000001-1',
-        guardianPhone: '+92 300 0000001',
-        emergencyContact: '+92 300 0000001',
-        residentialAddress: 'Synthetic Address 1, Sample Sector',
-        status: StudentStatus.ENROLLED,
-        admissionStage: AdmissionStage.CONFIRMED,
-      },
-    });
+    for (const s of sampleStudents) {
+      const cls = createdClasses[s.className];
+      const sec = cls?.sections.find((sc: any) => sc.name === s.secName) ?? cls?.sections[0];
 
-    await prisma.student.upsert({
-      where: { grNumber: `${profile.prefix}-GR-2026-0002` },
-      update: {},
-      create: {
-        admissionNumber: `${profile.prefix}-2026-0002`,
-        grNumber: `${profile.prefix}-GR-2026-0002`,
-        rollNumber: '10-B-01',
-        fullName: 'Demo Student Beta',
-        gender: Gender.FEMALE,
-        dateOfBirth: new Date('2010-08-20'),
-        bloodGroup: 'O+',
-        classId: class10.id,
-        sectionId: sec10B.id,
-        bFormNumber: `${profile.prefix}-BF-0002`,
-        guardianName: 'Demo Guardian Beta',
-        guardianCnic: '00000-0000002-2',
-        guardianPhone: '+92 300 0000002',
-        emergencyContact: '+92 300 0000002',
-        residentialAddress: 'Synthetic Address 2, Sample Sector',
-        status: StudentStatus.ENROLLED,
-        admissionStage: AdmissionStage.CONFIRMED,
-      },
-    });
-
-    // 6. Fee Challan
-    await prisma.feeChallan.upsert({
-      where: { challanNumber: `${profile.prefix}-CHL-2026-00001` },
-      update: {},
-      create: {
-        challanNumber: `${profile.prefix}-CHL-2026-00001`,
-        studentId: student1.id,
-        classId: class10.id,
-        billingMonth: 'March 2026',
-        issueDate: new Date('2026-03-01'),
-        dueDate: new Date('2026-03-10'),
-        tuitionFee: 4500,
-        labCharges: 500,
-        libraryCharges: 300,
-        transportFee: 1200,
-        arrears: 0,
-        lateFine: 300,
-        totalAmount: 6500,
-        status: ChallanStatus.UNPAID,
-      },
-    });
-
-    // 7. Library Books & Transport
-    await prisma.book.createMany({
-      data: [
-        {
-          accessionNumber: `BK-${profile.prefix}-1001`,
-          isbn: '978-0199060012',
-          title: 'Fundamental Physics',
-          author: 'Academic Editorial Board',
-          category: 'Science',
-          shelfLocation: 'Shelf S-01',
-          totalCopies: 20,
-          availableCopies: 18,
-        },
-      ],
-      skipDuplicates: true,
-    });
-
-    const bus1 = await prisma.transportVehicle.upsert({
-      where: { vehicleNumber: `${profile.prefix}-BUS-01` },
-      update: {},
-      create: {
-        vehicleNumber: `${profile.prefix}-BUS-01`,
-        capacity: 35,
-        driverName: 'Demo Driver 01',
-        driverPhone: '+92 301 0000101',
-      },
-    });
-
-    const route1 = await prisma.transportRoute.upsert({
-      where: { routeNumber: 1 },
-      update: {},
-      create: {
-        routeNumber: 1,
-        routeName: 'Route #01: Central Campus Corridor',
-        vehicleId: bus1.id,
-        morningTiming: '07:15 AM - 07:45 AM',
-        afternoonTiming: '01:30 PM - 02:15 PM',
-        stops: ['Sector Gate 1', 'Central Chowk', `${profile.schoolName} Campus`],
-      },
-    });
-
-    await prisma.transportSubscription.upsert({
-      where: { studentId: student1.id },
-      update: {},
-      create: {
-        routeId: route1.id,
-        studentId: student1.id,
-        pickupStop: 'Central Chowk',
-        monthlyFare: 2200,
-        startDate: new Date('2026-03-01'),
-        status: 'ACTIVE',
-      },
-    });
-
-    // 8. Exam Schedule
-    const existingExam = await prisma.examSchedule.findFirst({
-      where: { classId: class10.id, subjectId: createdSubjects['Physics'].id },
-    });
-    if (!existingExam) {
-      const exam = await prisma.examSchedule.create({
-        data: {
-          term: 'Mid-Term Examinations 2026',
-          academicYear: '2026-2027',
-          classId: class10.id,
-          subjectId: createdSubjects['Physics'].id,
-          invigilatorId: teacherProfile.id,
-          examDate: new Date('2026-03-15'),
-          timeSlot: '09:00 AM - 12:00 PM',
-          totalMarks: 75,
-          passingMarks: 25,
-          roomHall: 'Examination Hall A',
-        },
-      });
-      await prisma.examResult.create({
-        data: {
-          scheduleId: exam.id,
-          studentId: student1.id,
-          marksObtained: 68.5,
-          grade: 'A+',
-          remarks: 'Distinction',
-        },
-      });
+      if (cls && sec) {
+        await prisma.student.upsert({
+          where: { admissionNumber: s.gr },
+          update: {},
+          create: {
+            admissionNumber: s.gr,
+            grNumber: s.gr,
+            rollNumber: s.gr.slice(-2),
+            fullName: s.name,
+            gender: s.gender,
+            dateOfBirth: new Date('2011-05-15'),
+            guardianName: `Parent of ${s.name}`,
+            guardianCnic: '35202-1234567-1',
+            guardianPhone: '+92 300 1234567',
+            residentialAddress: 'Main Science Campus Zone, Islamabad',
+            classId: cls.id,
+            sectionId: sec.id,
+            status: StudentStatus.ENROLLED,
+            admissionStage: AdmissionStage.CONFIRMED,
+          },
+        });
+      }
     }
 
-    // 9. Tenant SchoolConfig
+    // 5. School Config Singleton
     await prisma.schoolConfig.upsert({
       where: { id: 'singleton' },
-      update: {
-        schoolName: profile.schoolName,
-        campusCode: profile.campusCode,
-        address: profile.address,
-        phone: profile.phone,
-        email: `info@${profile.emailDomain}`,
-      },
+      update: { schoolName: profile.schoolName, campusCode: profile.campusCode, email: `info@${profile.emailDomain}` },
       create: {
         id: 'singleton',
         schoolName: profile.schoolName,
-        tagline: 'Autonomous AI-Powered School Management System',
+        tagline: 'Autonomous AI-Powered School & College Management System',
         campusCode: profile.campusCode,
         address: profile.address,
         phone: profile.phone,
         email: `info@${profile.emailDomain}`,
-        academicSession: '2026-2027',
+        currencyCode: 'PKR',
+        timezone: 'Asia/Karachi',
         expenseOwnerThresholdPkr: 50000.0,
         defaultLateFinePkr: 300.0,
-        challanDueDayOfMonth: 10,
-        defaultLanguage: 'EN',
-        whatsappEnabled: true,
-        emailEnabled: true,
       },
     });
 
-    // 10. Sample Approval & Audit Entry
-    await prisma.approvalRequest.upsert({
-      where: { requestCode: `${profile.prefix}-APR-2026-0001` },
-      update: {},
-      create: {
-        requestCode: `${profile.prefix}-APR-2026-0001`,
-        module: 'FINANCE',
-        requestType: 'EXPENSE_APPROVAL',
-        title: 'Science Laboratory Equipment Upgrade',
-        description: 'Procurement exceeds configurable Owner approval threshold.',
-        amountPkr: 145000,
-        requestedById: createdUsers[UserRole.ACCOUNTANT].id,
-        requestedByName: createdUsers[UserRole.ACCOUNTANT].fullName,
-        assignedRole: UserRole.OWNER,
-      },
-    });
-
-    await prisma.auditLog.create({
-      data: {
-        userId: createdUsers[UserRole.OWNER].id,
-        action: 'TENANT_BOOTSTRAP',
-        module: 'GOVERNANCE',
-        resourceId: createdUsers[UserRole.OWNER].id,
-        resourceType: 'User',
-        details: { tenantSlug: profile.slug, schoolName: profile.schoolName },
-        severity: AuditSeverity.INFO,
-      },
-    });
-
-    // Keep PaymentMethod import referenced cleanly
-    void PaymentMethod.BANK_DEPOSIT;
+    console.log(`Tenant '${profile.slug}' successfully seeded!`);
+  } catch (error) {
+    console.error(`Error seeding tenant '${profile.slug}':`, error);
   } finally {
     await prisma.$disconnect();
   }
 }
 
 async function main() {
-  const env = getValidatedEnv();
-  const platformPrisma = new PlatformPrismaClient({
-    datasources: { db: { url: buildSchemaDatabaseUrl(env.DATABASE_URL, 'public') } },
-  });
-
-  try {
-    console.log('Seeding SaaS Control Plane (public schema)...');
-    const platformPasswordHash = await hashPassword('Admin@123');
-    await platformPrisma.platformUser.upsert({
-      where: { email: 'platform-admin@sms-saas.local' },
-      update: {
-        fullName: 'SaaS Platform Super Admin (Demo)',
-        role: PlatformRole.SUPER_ADMIN,
-        status: 'ACTIVE',
-      },
-      create: {
-        email: 'platform-admin@sms-saas.local',
-        passwordHash: platformPasswordHash,
-        fullName: 'SaaS Platform Super Admin (Demo)',
-        role: PlatformRole.SUPER_ADMIN,
-        status: 'ACTIVE',
-      },
-    });
-
-    const enterprisePlan = await platformPrisma.subscriptionPlan.upsert({
-      where: { code: 'ENTERPRISE' },
-      update: {},
-      create: {
-        code: 'ENTERPRISE',
-        name: 'Enterprise Campus Plan',
-        maxStudents: 5000,
-        maxStaff: 500,
-        maxStorageGb: 250,
-        monthlyPriceUsd: 299.0,
-        features: { aiAssistant: true, customDomain: true, multiCampus: true },
-      },
-    });
-
-    for (const profile of TENANT_PROFILES) {
-      await platformPrisma.tenant.upsert({
-        where: { slug: profile.slug },
-        update: {
-          schoolName: profile.schoolName,
-          campusCode: profile.campusCode,
-          status: 'ACTIVE',
-        },
-        create: {
-          slug: profile.slug,
-          schemaName: profile.schemaName,
-          schoolName: profile.schoolName,
-          campusCode: profile.campusCode,
-          contactEmail: `info@${profile.emailDomain}`,
-          contactPhone: profile.phone,
-          address: profile.address,
-          status: 'ACTIVE',
-          subscriptionStatus: 'ACTIVE',
-          planId: enterprisePlan.id,
-          provisionedAt: new Date(),
-        },
-      });
-
-      await seedTenantData(profile, env.DATABASE_URL);
-    }
-
-    console.log('Multi-tenant SaaS database seeding completed!');
-  } finally {
-    await platformPrisma.$disconnect();
+  const databaseUrl = process.env.DATABASE_URL || 'postgresql://postgres:postgres@localhost:5432/sms?schema=public';
+  for (const profile of TENANT_SEED_PROFILES) {
+    await seedTenantData(profile, databaseUrl);
   }
 }
 
-main().catch((err) => {
-  console.error(err);
+main().catch((e) => {
+  console.error(e);
   process.exit(1);
 });
