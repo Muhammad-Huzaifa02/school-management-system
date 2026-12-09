@@ -11,7 +11,7 @@ describe('TenantContext & Schema Safety (ADR-002)', () => {
   it('converts valid tenant slugs to isolated schema names', () => {
     expect(validateTenantSlug('Swiss-Science')).toBe('swiss-science');
     expect(slugToSchemaName('swiss-science')).toBe('tenant_swiss_science');
-    expect(slugToSchemaName('gcms-lahore')).toBe('tenant_gcms_lahore');
+    expect(slugToSchemaName('campus-north')).toBe('tenant_campus_north');
   });
 
   it('rejects SQL injection or malformed tenant slugs and schema names', () => {
@@ -67,10 +67,10 @@ describe('TenantContext & Schema Safety (ADR-002)', () => {
       TenantContext.run(
         {
           ...baseCtx,
-          slug: 'gcms-lahore',
-          schemaName: 'tenant_gcms_lahore',
+          slug: 'campus-north',
+          schemaName: 'tenant_campus_north',
           schoolName: 'Swiss Science School',
-          campusCode: 'GCMS-01',
+          campusCode: 'SSS-02',
         },
         async () => {
           await new Promise((r) => setTimeout(r, 5));
@@ -80,6 +80,6 @@ describe('TenantContext & Schema Safety (ADR-002)', () => {
     ]);
 
     expect(a).toBe('tenant_swiss_science');
-    expect(b).toBe('tenant_gcms_lahore');
+    expect(b).toBe('tenant_campus_north');
   });
 });

@@ -146,7 +146,7 @@ class SchoolConfigNotifier extends StateNotifier<SchoolConfigState> {
     }
 
     // Offline known tenant preview fallback
-    if (normalized == 'swiss-science' || normalized == 'gcms-lahore') {
+    if (normalized == 'swiss-science' || normalized == 'campus-north') {
       state = state.copyWith(
         schoolName: AppConfig.defaultSchoolName,
         campusCode: 'SSS-MAIN-01',

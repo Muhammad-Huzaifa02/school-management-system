@@ -33,7 +33,7 @@ describe('validateEnv', () => {
     expect(() =>
       validateEnv({
         ...baseProdEnv,
-        JWT_SECRET: 'gcms_lahore_super_secure_jwt_secret_key_2026_q2',
+        JWT_SECRET: 'swiss_science_super_secure_jwt_secret_key_2026_q2',
       }),
     ).toThrow(/JWT_SECRET/);
   });

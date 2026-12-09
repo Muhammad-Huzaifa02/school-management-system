@@ -149,10 +149,10 @@ describe('AuthController (Supertest Cross-Tenant & Session Revocation)', () => {
       .set('Authorization', `Bearer ${token}`)
       .expect(200);
 
-    // Replaying swiss-science token against gcms-lahore tenant must fail
+    // Replaying swiss-science token against campus-north tenant must fail
     await request(app.getHttpServer())
       .get('/api/v1/auth/me')
-      .set('X-Tenant-Slug', 'gcms-lahore')
+      .set('X-Tenant-Slug', 'campus-north')
       .set('Authorization', `Bearer ${token}`)
       .expect(401);
   });

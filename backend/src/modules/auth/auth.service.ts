@@ -558,7 +558,7 @@ export class AuthService {
     }
 
     const secret = generateTotpSecret();
-    const uri = generateTotpUri(secret, user.email, 'Govt Central Model School');
+    const uri = generateTotpUri(secret, user.email, 'Swiss Science School');
 
     return {
       secret,

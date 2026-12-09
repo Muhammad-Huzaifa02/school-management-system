@@ -3,7 +3,7 @@ import { Logger } from '@nestjs/common';
 
 dotenv.config();
 
-const LEGACY_INSECURE_SECRET = 'gcms_lahore_super_secure_jwt_secret_key_2026_q2';
+const LEGACY_INSECURE_SECRET = 'swiss_science_super_secure_jwt_secret_key_2026_q2';
 const TENANT_SLUG_PATTERN = /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/;
 
 export interface ValidatedEnv {

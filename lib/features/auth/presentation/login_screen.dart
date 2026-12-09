@@ -39,10 +39,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   void _selectTenant(String slug) {
     ref.read(schoolConfigProvider.notifier).switchTenant(slug);
-    final domain = slug == 'gcms-lahore'
-        ? 'gcms.edu.pk'
-        : 'sss.edu.pk';
-    _emailController.text = 'principal@$domain';
+    _emailController.text = 'principal@sss.edu.pk';
   }
 
   @override

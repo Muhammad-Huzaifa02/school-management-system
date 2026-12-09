@@ -32,15 +32,6 @@ const DEFAULT_FALLBACK_TENANTS: Record<string, Partial<TenantContextData>> = {
     timezone: 'Asia/Karachi',
     defaultLanguage: 'EN',
   },
-  'gcms-lahore': {
-    schoolName: 'Swiss Science School',
-    campusCode: 'SSS-MAIN-01',
-    tagline: 'Autonomous AI-Powered School Management System',
-    primaryColorHex: '#1E3A8A',
-    currencyCode: 'PKR',
-    timezone: 'Asia/Karachi',
-    defaultLanguage: 'EN',
-  },
 };
 
 @Injectable()

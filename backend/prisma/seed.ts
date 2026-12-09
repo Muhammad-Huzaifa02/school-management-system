@@ -43,14 +43,14 @@ const TENANT_PROFILES: TenantSeedProfile[] = [
     prefix: 'SSS',
   },
   {
-    slug: 'gcms-lahore',
-    schemaName: 'tenant_gcms_lahore',
-    schoolName: 'Govt. Central Model School, Lahore',
-    campusCode: 'GCMS-LHR-01',
-    emailDomain: 'gcms.edu.pk',
-    address: 'Lower Mall, Near Civil Secretariat, Lahore',
-    phone: '+92 42 99211045',
-    prefix: 'GCMS',
+    slug: 'campus-north',
+    schemaName: 'tenant_campus_north',
+    schoolName: 'Swiss Science School (North Campus)',
+    campusCode: 'SSS-NORTH-02',
+    emailDomain: 'sss.edu.pk',
+    address: 'North Campus, Sector F-7, Islamabad',
+    phone: '+92 51 0000101',
+    prefix: 'SSS',
   },
 ];
 

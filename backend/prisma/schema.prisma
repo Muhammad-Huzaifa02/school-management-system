@@ -943,7 +943,7 @@ model DocumentAsset {
   fileSize     Int
   mimeType     String
   storageKey   String   @unique
-  bucketName   String   @default("gcms-private-storage")
+  bucketName   String   @default("sss-private-storage")
   uploadedById String
   isPublic     Boolean  @default(false)
   createdAt    DateTime @default(now())
