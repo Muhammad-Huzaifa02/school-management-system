@@ -187,60 +187,74 @@ class _PortalShellState extends ConsumerState<PortalShell> {
             children: [
               Text(
                 schoolConfig.schoolName,
-                style: const TextStyle(
-                  fontSize: 15,
+                style: TextStyle(
+                  fontSize: ResponsiveLayout.isMobile(context) ? 13 : 15,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.2,
                 ),
+                overflow: TextOverflow.ellipsis,
               ),
-              Text(
-                schoolConfig.tagline,
-                style: TextStyle(
-                  fontSize: 11,
-                  color: isDark
-                      ? AppColors.darkTextSecondary
-                      : AppColors.lightTextSecondary,
-                  fontWeight: FontWeight.w500,
+              if (ResponsiveLayout.isDesktop(context))
+                Text(
+                  schoolConfig.tagline,
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: isDark
+                        ? AppColors.darkTextSecondary
+                        : AppColors.lightTextSecondary,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
-              ),
             ],
           ),
           const Spacer(),
 
-          // Global Search Trigger (Ctrl+K)
-          InkWell(
-            onTap: () {
-              showDialog(
-                context: context,
-                builder: (context) => const GlobalSearchDialog(),
-              );
-            },
-            borderRadius: BorderRadius.circular(12),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-              decoration: BoxDecoration(
-                color: isDark ? Colors.white.withAlpha(15) : Colors.black.withAlpha(10),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: isDark ? Colors.white.withAlpha(20) : Colors.black.withAlpha(15),
+          // Global Search Trigger (Responsive Icon on Mobile / Capsule on Desktop)
+          if (ResponsiveLayout.isMobile(context))
+            IconButton(
+              icon: const Icon(Icons.search_rounded, size: 20),
+              tooltip: 'Search',
+              onPressed: () {
+                showDialog(
+                  context: context,
+                  builder: (context) => const GlobalSearchDialog(),
+                );
+              },
+            )
+          else
+            InkWell(
+              onTap: () {
+                showDialog(
+                  context: context,
+                  builder: (context) => const GlobalSearchDialog(),
+                );
+              },
+              borderRadius: BorderRadius.circular(12),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                decoration: BoxDecoration(
+                  color: isDark ? Colors.white.withAlpha(15) : Colors.black.withAlpha(10),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: isDark ? Colors.white.withAlpha(20) : Colors.black.withAlpha(15),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.search_rounded, size: 16, color: Colors.grey),
+                    const SizedBox(width: 8),
+                    Text(
+                      'Search... (Ctrl+K)',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              child: Row(
-                children: [
-                  const Icon(Icons.search_rounded, size: 16, color: Colors.grey),
-                  const SizedBox(width: 8),
-                  Text(
-                    'Search... (Ctrl+K)',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
-                    ),
-                  ),
-                ],
-              ),
             ),
-          ),
           const SizedBox(width: 12),
 
           // Active Role Badge / Quick Switcher
@@ -559,33 +573,59 @@ class _PortalShellState extends ConsumerState<PortalShell> {
   }
 
   Widget _buildMobileDrawer(List<NavItem> navItems, bool isDark) {
-    final schoolConfig = ref.watch(schoolConfigProvider);
     return Drawer(
       backgroundColor:
           isDark ? AppColors.darkBackground : AppColors.lightBackground,
       child: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(16),
+        child: Column(
           children: [
-            Text(
-              schoolConfig.schoolName,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-            ),
             const SizedBox(height: 16),
-            ...navItems.asMap().entries.map((entry) {
-              final idx = entry.key;
-              final item = entry.value;
-              return ListTile(
-                leading: Icon(item.icon),
-                title: Text(item.label),
-                selected: _currentIndex == idx,
-                onTap: () {
-                  Navigator.pop(context);
-                  setState(() => _currentIndex = idx);
-                  widget.onDestinationSelected?.call(idx);
-                },
-              );
-            }),
+            const SwissScienceSchoolLogo(size: 48, showText: true),
+            const SizedBox(height: 16),
+            const Divider(height: 1),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                children: [
+                  ...navItems.asMap().entries.map((entry) {
+                    final idx = entry.key;
+                    final item = entry.value;
+                    final isSelected = _currentIndex == idx;
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 4),
+                      decoration: BoxDecoration(
+                        color: isSelected
+                            ? AppColors.primaryLight.withAlpha(isDark ? 50 : 30)
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: ListTile(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        leading: Icon(
+                          item.icon,
+                          color: isSelected ? AppColors.primaryLight : null,
+                        ),
+                        title: Text(
+                          item.label,
+                          style: TextStyle(
+                            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                            color: isSelected ? AppColors.primaryLight : null,
+                          ),
+                        ),
+                        selected: isSelected,
+                        onTap: () {
+                          Navigator.pop(context);
+                          setState(() => _currentIndex = idx);
+                          widget.onDestinationSelected?.call(idx);
+                        },
+                      ),
+                    );
+                  }),
+                ],
+              ),
+            ),
           ],
         ),
       ),

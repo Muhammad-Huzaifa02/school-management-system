@@ -20,14 +20,20 @@ class DashboardScreen extends ConsumerWidget {
       return const Center(child: Text('Please sign in'));
     }
 
+    final isMobile = ResponsiveLayout.isMobile(context);
+    final isTablet = ResponsiveLayout.isTablet(context);
+
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
+      padding: EdgeInsets.symmetric(
+        horizontal: isMobile ? 12.0 : (isTablet ? 18.0 : 24.0),
+        vertical: isMobile ? 14.0 : 24.0,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Welcome Header with Liquid Glass Card
           _buildWelcomeHeader(context, user, isDark),
-          const SizedBox(height: 24),
+          SizedBox(height: isMobile ? 16 : 24),
 
           // Role-Specific Metrics Grid
           _buildMetricsSection(context, user, isDark),
