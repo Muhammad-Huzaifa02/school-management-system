@@ -30,6 +30,18 @@ class SchoolManagementApp extends ConsumerWidget {
       darkTheme: AppTheme.darkTheme,
       themeMode: themeMode,
       routerConfig: router,
+      builder: (context, child) {
+        final mediaQueryData = MediaQuery.of(context);
+        // Clamp system font scaling to prevent UI overflow on large display font settings
+        final constrainedTextScaler = mediaQueryData.textScaler.clamp(
+          minScaleFactor: 0.85,
+          maxScaleFactor: 1.30,
+        );
+        return MediaQuery(
+          data: mediaQueryData.copyWith(textScaler: constrainedTextScaler),
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
     );
   }
 }
