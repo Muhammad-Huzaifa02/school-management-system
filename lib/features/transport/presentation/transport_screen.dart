@@ -48,36 +48,38 @@ class _TransportScreenState extends ConsumerState<TransportScreen>
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Header
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Fleet & Transport Management',
-                        style: TextStyle(
-                          fontSize: isMobile ? 18 : 22,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.3,
-                        ),
-                        overflow: TextOverflow.ellipsis,
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Fleet & Transport Management',
+                      style: TextStyle(
+                        fontSize: isMobile ? 18 : 22,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.3,
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Bus routes, vehicle compliance, driver tracking & seat allocation',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: isDark
-                              ? AppColors.darkTextSecondary
-                              : AppColors.lightTextSecondary,
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                        maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Bus routes, vehicle compliance, driver tracking & seat allocation',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: isDark
+                            ? AppColors.darkTextSecondary
+                            : AppColors.lightTextSecondary,
                       ),
-                    ],
-                  ),
+                      overflow: TextOverflow.ellipsis,
+                      maxLines: 2,
+                    ),
+                  ],
                 ),
                 ElevatedButton.icon(
                   onPressed: () => AllocateSeatDialog.show(context),
@@ -92,44 +94,51 @@ class _TransportScreenState extends ConsumerState<TransportScreen>
             const SizedBox(height: 20),
 
             // Metrics Bar
-            Row(
-              children: [
-                Expanded(
-                  child: _buildMetricTile(
-                    'Fleet Capacity',
-                    '${transState.totalFleetCapacity} Seats',
-                    Icons.directions_bus_rounded,
-                    AppColors.transportBadge,
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 170,
+                    child: _buildMetricTile(
+                      'Fleet Capacity',
+                      '${transState.totalFleetCapacity} Seats',
+                      Icons.directions_bus_rounded,
+                      AppColors.transportBadge,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: _buildMetricTile(
-                    'Active Commuters',
-                    '${transState.totalOccupiedSeats} Students',
-                    Icons.groups_rounded,
-                    AppColors.primaryLight,
+                  const SizedBox(width: 14),
+                  SizedBox(
+                    width: 170,
+                    child: _buildMetricTile(
+                      'Active Commuters',
+                      '${transState.totalOccupiedSeats} Students',
+                      Icons.groups_rounded,
+                      AppColors.primaryLight,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: _buildMetricTile(
-                    'Fleet Utilization',
-                    '${transState.fleetUtilizationRate.toStringAsFixed(1)}%',
-                    Icons.pie_chart_rounded,
-                    AppColors.success,
+                  const SizedBox(width: 14),
+                  SizedBox(
+                    width: 170,
+                    child: _buildMetricTile(
+                      'Fleet Utilization',
+                      '${transState.fleetUtilizationRate.toStringAsFixed(1)}%',
+                      Icons.pie_chart_rounded,
+                      AppColors.success,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: _buildMetricTile(
-                    'Available Seats',
-                    '${transState.totalAvailableSeats} Vacant',
-                    Icons.event_seat_rounded,
-                    AppColors.secondary,
+                  const SizedBox(width: 14),
+                  SizedBox(
+                    width: 170,
+                    child: _buildMetricTile(
+                      'Available Seats',
+                      '${transState.totalAvailableSeats} Vacant',
+                      Icons.event_seat_rounded,
+                      AppColors.secondary,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
             const SizedBox(height: 20),
 
@@ -139,6 +148,8 @@ class _TransportScreenState extends ConsumerState<TransportScreen>
               padding: const EdgeInsets.all(6),
               child: TabBar(
                 controller: _tabController,
+                isScrollable: true,
+                tabAlignment: TabAlignment.start,
                 dividerColor: Colors.transparent,
                 indicatorSize: TabBarIndicatorSize.tab,
                 indicator: BoxDecoration(
