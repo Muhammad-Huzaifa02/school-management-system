@@ -149,9 +149,7 @@ class _PortalShellState extends ConsumerState<PortalShell> {
         ),
       ),
       drawer: isDesktop ? null : _buildMobileDrawer(navItems, isDark),
-      bottomNavigationBar: isDesktop
-          ? null
-          : _buildMobileBottomNav(navItems, isDark),
+      bottomNavigationBar: null,
     );
   }
 
@@ -629,28 +627,6 @@ class _PortalShellState extends ConsumerState<PortalShell> {
           ],
         ),
       ),
-    );
-  }
-
-  Widget _buildMobileBottomNav(List<NavItem> navItems, bool isDark) {
-    final bottomItems = navItems.take(5).toList();
-    final shortLabels = ['Home', 'Students', 'Academics', 'Exams', 'Finance'];
-
-    return NavigationBar(
-      selectedIndex: _currentIndex.clamp(0, 4),
-      height: 62,
-      onDestinationSelected: (idx) {
-        setState(() => _currentIndex = idx);
-        widget.onDestinationSelected?.call(idx);
-      },
-      destinations: List.generate(bottomItems.length, (idx) {
-        final item = bottomItems[idx];
-        final label = idx < shortLabels.length ? shortLabels[idx] : item.label.split(' ').first;
-        return NavigationDestination(
-          icon: Icon(item.icon, size: 20),
-          label: label,
-        );
-      }),
     );
   }
 }
