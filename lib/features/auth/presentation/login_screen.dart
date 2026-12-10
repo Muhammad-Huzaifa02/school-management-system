@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/responsive/responsive_layout.dart';
 import '../../../core/settings/app_settings_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/liquid_glass.dart';
@@ -15,7 +16,7 @@ class LoginScreen extends ConsumerStatefulWidget {
 }
 
 class _LoginScreenState extends ConsumerState<LoginScreen> {
-  final _emailController =
+  final _identifierController =
       TextEditingController(text: 'principal@sss.edu.pk');
   final _passwordController = TextEditingController(text: r'Admin@123');
   final _formKey = GlobalKey<FormState>();
@@ -23,7 +24,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   void dispose() {
-    _emailController.dispose();
+    _identifierController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
@@ -31,15 +32,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   void _submit() {
     if (_formKey.currentState?.validate() ?? false) {
       ref.read(authProvider.notifier).login(
-            _emailController.text,
+            _identifierController.text.trim(),
             _passwordController.text,
           );
     }
-  }
-
-  void _selectTenant(String slug) {
-    ref.read(schoolConfigProvider.notifier).switchTenant(slug);
-    _emailController.text = 'principal@sss.edu.pk';
   }
 
   @override
@@ -47,6 +43,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final authState = ref.watch(authProvider);
     final schoolConfig = ref.watch(schoolConfigProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isMobile = ResponsiveLayout.isMobile(context);
 
     return Scaffold(
       body: Stack(
@@ -90,37 +87,40 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           // Main Login Content
           Center(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 40),
+              padding: EdgeInsets.symmetric(
+                horizontal: isMobile ? 12 : 20,
+                vertical: isMobile ? 20 : 40,
+              ),
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 500),
+                constraints: const BoxConstraints(maxWidth: 480),
                 child: LiquidGlassContainer(
                   borderRadius: 24,
                   blur: 24,
-                  padding: const EdgeInsets.all(36),
+                  padding: EdgeInsets.all(isMobile ? 20 : 32),
                   child: Form(
                     key: _formKey,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        // Crest & Heading
+                        // Crest Emblem & Title
                         const Center(
                           child: SwissScienceSchoolLogo(
                             size: 64,
                             showText: true,
                           ),
                         ),
-                        const SizedBox(height: 20),
+                        const SizedBox(height: 16),
                         Text(
                           schoolConfig.schoolName,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 19,
+                          style: TextStyle(
+                            fontSize: isMobile ? 17 : 19,
                             fontWeight: FontWeight.w800,
                             letterSpacing: -0.3,
                           ),
                         ),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: 4),
                         Text(
                           schoolConfig.tagline,
                           textAlign: TextAlign.center,
@@ -132,41 +132,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             fontWeight: FontWeight.w500,
                           ),
                         ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: 24),
 
-                        // SaaS Tenant Switcher
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          alignment: WrapAlignment.center,
-                          children: [
-                            ChoiceChip(
-                              label: const Text('Swiss Science School'),
-                              selected:
-                                  schoolConfig.tenantSlug == 'swiss-science',
-                              onSelected: (_) => _selectTenant('swiss-science'),
-                            ),
-                            ChoiceChip(
-                              label: const Text('GCMS Lahore'),
-                              selected:
-                                  schoolConfig.tenantSlug == 'gcms-lahore',
-                              onSelected: (_) => _selectTenant('gcms-lahore'),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 22),
-
-                        // Email Field
+                        // Unified Identifier Field (Email, CNIC, Admission #, Employee ID)
                         TextFormField(
-                          controller: _emailController,
+                          controller: _identifierController,
                           decoration: const InputDecoration(
-                            labelText: 'Institutional Email',
-                            prefixIcon:
-                                Icon(Icons.alternate_email_rounded, size: 20),
+                            labelText: 'Email, CNIC, or Employee/Student ID',
+                            hintText: 'e.g. principal@sss.edu.pk or SSS-2026-0001',
+                            prefixIcon: Icon(Icons.person_pin_rounded, size: 20),
                           ),
                           validator: (val) {
-                            if (val == null || val.isEmpty) {
-                              return 'Please enter your institutional email';
+                            if (val == null || val.trim().isEmpty) {
+                              return 'Please enter your login identifier';
                             }
                             return null;
                           },
@@ -234,7 +212,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ] else
                           const SizedBox(height: 8),
 
-                        // Sign In Button
+                        // Unified Sign In Button
                         ElevatedButton(
                           onPressed: authState.isLoading ? null : _submit,
                           child: authState.isLoading
@@ -248,17 +226,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 )
                               : const Text('Sign In to Portal'),
                         ),
-                        const SizedBox(height: 28),
+                        const SizedBox(height: 24),
 
-                        // Quick Role Selector for testing
+                        // Quick Role Preview Selector
                         Row(
                           children: [
                             const Expanded(child: Divider()),
                             Padding(
                               padding:
-                                  const EdgeInsets.symmetric(horizontal: 12),
+                                  const EdgeInsets.symmetric(horizontal: 8),
                               child: Text(
-                                'QUICK ROLE PREVIEWS (SRS 9 PORTALS)',
+                                'QUICK ROLE DEMO ACCOUNTS',
                                 style: TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w700,
@@ -272,16 +250,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             const Expanded(child: Divider()),
                           ],
                         ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: 12),
 
                         Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
+                          spacing: 6,
+                          runSpacing: 6,
                           alignment: WrapAlignment.center,
                           children: UserModel.demoAccounts.map((account) {
                             return InkWell(
                               onTap: () {
-                                _emailController.text = account.email;
+                                _identifierController.text = account.email;
                                 ref
                                     .read(authProvider.notifier)
                                     .loginAsRole(account.role);

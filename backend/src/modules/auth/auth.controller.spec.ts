@@ -136,7 +136,7 @@ describe('AuthController (Supertest Cross-Tenant & Session Revocation)', () => {
       .post('/api/v1/auth/login')
       .set('X-Tenant-Slug', 'swiss-science')
       .send({
-        email: 'principal@sss.edu.pk',
+        identifier: 'principal@sss.edu.pk',
         password: 'Admin@123',
       })
       .expect(201);
@@ -179,7 +179,7 @@ describe('AuthController (Supertest Cross-Tenant & Session Revocation)', () => {
       .post('/api/v1/auth/login')
       .set('X-Tenant-Slug', 'swiss-science')
       .send({
-        email: 'principal@sss.edu.pk',
+        identifier: 'principal@sss.edu.pk',
         password: 'Admin@123',
       })
       .expect(201);

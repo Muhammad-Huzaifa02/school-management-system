@@ -45,14 +45,55 @@ export class AuthService {
   ) {}
 
   async login(loginDto: LoginDto, meta: SessionMeta = {}) {
-    const normalizedEmail = loginDto.email.toLowerCase().trim();
-    const user = await this.prisma.user.findUnique({
+    const inputIdentifier = (loginDto.identifier || (loginDto as any).email || '').trim();
+    if (!inputIdentifier) {
+      throw new UnauthorizedException('Login identifier is required.');
+    }
+
+    const normalizedEmail = inputIdentifier.toLowerCase();
+
+    // 1. Try lookup by email
+    let user = await this.prisma.user.findUnique({
       where: { email: normalizedEmail },
     });
 
+    // 2. Try lookup by staff profile employeeCode or CNIC
+    if (!user) {
+      const staff = await this.prisma.staffProfile.findFirst({
+        where: {
+          OR: [
+            { employeeCode: { equals: inputIdentifier, mode: 'insensitive' } },
+            { cnic: inputIdentifier },
+          ],
+        },
+      });
+      if (staff && staff.email) {
+        user = await this.prisma.user.findUnique({
+          where: { email: staff.email.toLowerCase() },
+        });
+      }
+    }
+
+    // 3. Try lookup by student admissionNumber or grNumber
+    if (!user) {
+      const student = await this.prisma.student.findFirst({
+        where: {
+          OR: [
+            { admissionNumber: { equals: inputIdentifier, mode: 'insensitive' } },
+            { grNumber: { equals: inputIdentifier, mode: 'insensitive' } },
+          ],
+        },
+      });
+      if (student && student.guardianEmail) {
+        user = await this.prisma.user.findUnique({
+          where: { email: student.guardianEmail.toLowerCase() },
+        });
+      }
+    }
+
     if (!user) {
       await this.recordFailedLoginAudit(null, normalizedEmail, 'UNKNOWN_ACCOUNT', meta);
-      throw new UnauthorizedException('Invalid email or password credentials.');
+      throw new UnauthorizedException('Invalid identifier or password credentials.');
     }
 
     if (user.status !== 'ACTIVE') {

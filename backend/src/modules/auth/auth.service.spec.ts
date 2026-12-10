@@ -74,7 +74,7 @@ describe('AuthService (Argon2id, Refresh Rotation, Reuse Detection, Password Rec
     });
 
     const result = await service.login(
-      { email: 'principal@sss.edu.pk', password: 'Admin@123' },
+      { identifier: 'principal@sss.edu.pk', password: 'Admin@123' },
       { ipAddress: '127.0.0.1' },
     );
 
@@ -97,7 +97,7 @@ describe('AuthService (Argon2id, Refresh Rotation, Reuse Detection, Password Rec
 
     await expect(
       service.login({
-        email: 'principal@sss.edu.pk',
+        identifier: 'principal@sss.edu.pk',
         password: 'WrongPassword1',
       }),
     ).rejects.toThrow(UnauthorizedException);
@@ -252,7 +252,7 @@ describe('AuthService (Argon2id, Refresh Rotation, Reuse Detection, Password Rec
 
     // Login without MFA code when MFA is enabled should return mfaRequired: true
     const mfaRequiredResult = await service.login({
-      email: 'owner@model.edu.pk',
+      identifier: 'owner@model.edu.pk',
       password: 'Admin@123',
     });
     expect(mfaRequiredResult.mfaRequired).toBe(true);
