@@ -257,8 +257,8 @@ class _PortalShellState extends ConsumerState<PortalShell> {
             ),
           const SizedBox(width: 12),
 
-          // Active Role Badge / Quick Switcher
-          if (user != null) ...[
+          // Active Role Badge / Quick Switcher (Desktop Only to prevent Mobile top bar overflow)
+          if (user != null && ResponsiveLayout.isDesktop(context)) ...[
             PopupMenuButton<UserRole>(
               tooltip: 'Switch Portal Role (Demo Mode)',
               offset: const Offset(0, 40),
@@ -634,18 +634,23 @@ class _PortalShellState extends ConsumerState<PortalShell> {
 
   Widget _buildMobileBottomNav(List<NavItem> navItems, bool isDark) {
     final bottomItems = navItems.take(5).toList();
+    final shortLabels = ['Home', 'Students', 'Academics', 'Exams', 'Finance'];
+
     return NavigationBar(
       selectedIndex: _currentIndex.clamp(0, 4),
+      height: 62,
       onDestinationSelected: (idx) {
         setState(() => _currentIndex = idx);
         widget.onDestinationSelected?.call(idx);
       },
-      destinations: bottomItems
-          .map((item) => NavigationDestination(
-                icon: Icon(item.icon),
-                label: item.label.split(' ').first,
-              ))
-          .toList(),
+      destinations: List.generate(bottomItems.length, (idx) {
+        final item = bottomItems[idx];
+        final label = idx < shortLabels.length ? shortLabels[idx] : item.label.split(' ').first;
+        return NavigationDestination(
+          icon: Icon(item.icon, size: 20),
+          label: label,
+        );
+      }),
     );
   }
 }

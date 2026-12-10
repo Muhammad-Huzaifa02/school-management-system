@@ -83,6 +83,7 @@ class DashboardScreen extends ConsumerWidget {
 
   Widget _buildWelcomeHeader(
       BuildContext context, UserModel user, bool isDark) {
+    final isMobile = ResponsiveLayout.isMobile(context);
     return LiquidGlassContainer(
       borderRadius: 20,
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
@@ -106,17 +107,19 @@ class DashboardScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
                       'Welcome, ${user.name}',
-                      style: const TextStyle(
-                        fontSize: 20,
+                      style: TextStyle(
+                        fontSize: isMobile ? 16 : 20,
                         fontWeight: FontWeight.w800,
                         letterSpacing: -0.3,
                       ),
                     ),
-                    const SizedBox(width: 12),
                     LiquidGlassBadge(
                       label: user.role.displayName,
                       color: user.role.color,
