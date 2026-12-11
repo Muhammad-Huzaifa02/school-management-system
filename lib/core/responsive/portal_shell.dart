@@ -297,13 +297,13 @@ class _PortalShellState extends ConsumerState<PortalShell> {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 250),
       curve: Curves.easeInOutCubic,
-      width: _isSidebarCollapsed ? 76 : 260,
-      margin: const EdgeInsets.all(16),
+      width: _isSidebarCollapsed ? 68 : 215,
+      margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
       child: LiquidGlassContainer(
-        borderRadius: 20,
+        borderRadius: 16,
         padding: EdgeInsets.symmetric(
-          vertical: 16,
-          horizontal: _isSidebarCollapsed ? 8 : 12,
+          vertical: 12,
+          horizontal: _isSidebarCollapsed ? 6 : 8,
         ),
         child: Column(
           crossAxisAlignment: _isSidebarCollapsed
@@ -313,7 +313,7 @@ class _PortalShellState extends ConsumerState<PortalShell> {
             Expanded(
               child: ListView.separated(
                 itemCount: navItems.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 4),
+                separatorBuilder: (_, _) => const SizedBox(height: 2),
                 itemBuilder: (context, index) {
                   final item = navItems[index];
                   final isSelected = _currentIndex == index;
@@ -447,12 +447,12 @@ class _HoverAnimatedNavTileState extends State<_HoverAnimatedNavTile> {
         message: widget.isCollapsed ? widget.item.label : '',
         child: InkWell(
           onTap: widget.onTap,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(10),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7.5),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(10),
               color: widget.isSelected
                   ? AppColors.primaryLight.withAlpha(widget.isDark ? 60 : 35)
                   : (_isHovered
@@ -464,14 +464,14 @@ class _HoverAnimatedNavTileState extends State<_HoverAnimatedNavTile> {
                     : (_isHovered
                         ? AppColors.primaryLight.withAlpha(50)
                         : Colors.transparent),
-                width: 1.2,
+                width: 1.1,
               ),
               boxShadow: widget.isSelected || _isHovered
                   ? [
                       BoxShadow(
-                        color: AppColors.primaryLight.withAlpha(widget.isSelected ? 30 : 15),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
+                        color: AppColors.primaryLight.withAlpha(widget.isSelected ? 25 : 12),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
                       ),
                     ]
                   : [],
@@ -482,14 +482,14 @@ class _HoverAnimatedNavTileState extends State<_HoverAnimatedNavTile> {
                   : MainAxisAlignment.start,
               children: [
                 AnimatedScale(
-                  scale: _isHovered ? 1.25 : (widget.isSelected ? 1.15 : 1.0),
+                  scale: _isHovered ? 1.2 : (widget.isSelected ? 1.1 : 1.0),
                   duration: const Duration(milliseconds: 200),
                   child: AnimatedRotation(
                     turns: _isHovered ? -0.04 : 0.0,
                     duration: const Duration(milliseconds: 200),
                     child: Icon(
                       widget.item.icon,
-                      size: 20,
+                      size: 17,
                       color: widget.isSelected || _isHovered
                           ? AppColors.primaryLight
                           : (widget.isDark
@@ -499,14 +499,14 @@ class _HoverAnimatedNavTileState extends State<_HoverAnimatedNavTile> {
                   ),
                 ),
                 if (!widget.isCollapsed) ...[
-                  const SizedBox(width: 14),
+                  const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       widget.item.label,
                       style: TextStyle(
-                        fontSize: 13.5,
+                        fontSize: 12.5,
                         fontWeight: widget.isSelected || _isHovered
-                            ? FontWeight.w800
+                            ? FontWeight.w700
                             : FontWeight.w500,
                         color: widget.isSelected
                             ? (widget.isDark ? Colors.white : AppColors.primary)
