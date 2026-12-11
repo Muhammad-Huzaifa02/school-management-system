@@ -255,67 +255,8 @@ class _PortalShellState extends ConsumerState<PortalShell> {
             ),
           const SizedBox(width: 12),
 
-          // Active Role Badge / Quick Switcher (Desktop Only to prevent Mobile top bar overflow)
-          if (user != null && ResponsiveLayout.isDesktop(context)) ...[
-            PopupMenuButton<UserRole>(
-              tooltip: 'Switch Portal Role (Demo Mode)',
-              offset: const Offset(0, 40),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  color: user.role.color.withAlpha(25),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: user.role.color.withAlpha(80),
-                  ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(user.role.icon, size: 14, color: user.role.color),
-                    const SizedBox(width: 6),
-                    Text(
-                      '${user.role.displayName} Portal',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: user.role.color,
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    Icon(Icons.arrow_drop_down, size: 16, color: user.role.color),
-                  ],
-                ),
-              ),
-              itemBuilder: (ctx) => UserRole.values.map((role) {
-                return PopupMenuItem<UserRole>(
-                  value: role,
-                  child: Row(
-                    children: [
-                      Icon(role.icon, size: 16, color: role.color),
-                      const SizedBox(width: 10),
-                      Text(
-                        role.displayName,
-                        style: TextStyle(
-                          fontWeight: role == user.role
-                              ? FontWeight.w700
-                              : FontWeight.w500,
-                          color: role == user.role ? role.color : null,
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              }).toList(),
-              onSelected: (role) {
-                ref.read(authProvider.notifier).loginAsRole(role);
-              },
-            ),
-            const SizedBox(width: 12),
-          ],
+          // Role selector removed per user request
+
 
           // Theme Toggle (Light / Dark)
           IconButton(
@@ -466,39 +407,6 @@ class _PortalShellState extends ConsumerState<PortalShell> {
               ),
             ),
             const Divider(height: 24),
-            // AI Assistant Quick Status Pill
-            LiquidGlassContainer(
-              borderRadius: 12,
-              padding: const EdgeInsets.all(12),
-              surfaceColor: AppColors.accent.withAlpha(20),
-              borderColor: AppColors.accent.withAlpha(60),
-              child: const Row(
-                children: [
-                  Icon(Icons.auto_awesome_rounded,
-                      color: AppColors.accent, size: 18),
-                  SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'AI Sentinel Active',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.accent,
-                          ),
-                        ),
-                        Text(
-                          'RBAC Guarded',
-                          style: TextStyle(fontSize: 10, color: Colors.grey),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
           ],
         ),
       ),
