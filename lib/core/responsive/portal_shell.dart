@@ -184,20 +184,22 @@ class _PortalShellState extends ConsumerState<PortalShell> {
 
           // School Crest & Branding Logo
           const SwissScienceSchoolLogo(size: 28),
-          const SizedBox(width: 12),
-          Text(
-            schoolConfig.schoolName,
-            style: TextStyle(
-              fontSize: ResponsiveLayout.isMobile(context) ? 13 : 15,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.2,
-            ),
-            overflow: TextOverflow.ellipsis,
-          ),
-          const Spacer(),
           const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              schoolConfig.schoolName,
+              style: TextStyle(
+                fontSize: ResponsiveLayout.isMobile(context) ? 13 : 15,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.2,
+              ),
+              overflow: TextOverflow.ellipsis,
+              maxLines: 1,
+            ),
+          ),
+          const SizedBox(width: 4),
 
-          // Notifications Bell Icon (Placed BEFORE Theme Switcher)
+          // Notifications Bell Icon
           IconButton(
             tooltip: 'Notifications',
             icon: const Badge(
@@ -214,43 +216,24 @@ class _PortalShellState extends ConsumerState<PortalShell> {
           ),
           const SizedBox(width: 4),
 
-          // Theme Toggle (Light / Dark)
-          IconButton(
-            tooltip: 'Toggle Theme',
-            icon: Icon(
-              themeMode == ThemeMode.dark
-                  ? Icons.light_mode_rounded
-                  : Icons.dark_mode_rounded,
-              size: 20,
-            ),
-            onPressed: () {
-              ref.read(themeModeProvider.notifier).toggleTheme();
-            },
-          ),
-
-          // User Profile & Logout
+          // User Profile Avatar with Integrated Theme Switcher & Logout
           if (user != null) ...[
-            const SizedBox(width: 8),
             PopupMenuButton<String>(
               offset: const Offset(0, 45),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: Row(
-                children: [
-                  CircleAvatar(
-                    radius: 17,
-                    backgroundColor: user.role.color.withAlpha(40),
-                    child: Text(
-                      user.name.substring(0, 1),
-                      style: TextStyle(
-                        color: user.role.color,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14,
-                      ),
-                    ),
+              child: CircleAvatar(
+                radius: 17,
+                backgroundColor: user.role.color.withAlpha(40),
+                child: Text(
+                  user.name.substring(0, 1),
+                  style: TextStyle(
+                    color: user.role.color,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
                   ),
-                ],
+                ),
               ),
               itemBuilder: (ctx) => [
                 PopupMenuItem(
@@ -271,18 +254,40 @@ class _PortalShellState extends ConsumerState<PortalShell> {
                   ),
                 ),
                 PopupMenuItem(
+                  value: 'toggle_theme',
+                  child: Row(
+                    children: [
+                      Icon(
+                        themeMode == ThemeMode.dark
+                            ? Icons.light_mode_rounded
+                            : Icons.dark_mode_rounded,
+                        size: 18,
+                        color: AppColors.primaryLight,
+                      ),
+                      const SizedBox(width: 10),
+                      Text(
+                        themeMode == ThemeMode.dark ? 'Switch to Light Mode' : 'Switch to Dark Mode',
+                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+                      ),
+                    ],
+                  ),
+                ),
+                const PopupMenuDivider(),
+                PopupMenuItem(
                   value: 'logout',
                   child: const Row(
                     children: [
                       Icon(Icons.logout_rounded, size: 18, color: AppColors.error),
                       SizedBox(width: 10),
-                      Text('Sign Out', style: TextStyle(color: AppColors.error)),
+                      Text('Sign Out', style: TextStyle(color: AppColors.error, fontWeight: FontWeight.w600)),
                     ],
                   ),
                 ),
               ],
               onSelected: (val) {
-                if (val == 'logout') {
+                if (val == 'toggle_theme') {
+                  ref.read(themeModeProvider.notifier).toggleTheme();
+                } else if (val == 'logout') {
                   ref.read(authProvider.notifier).logout();
                 }
               },
@@ -359,54 +364,30 @@ class _PortalShellState extends ConsumerState<PortalShell> {
         child: Column(
           children: [
             const SizedBox(height: 20),
-            const SwissScienceSchoolLogo(size: 56, showText: true),
+            const SwissScienceSchoolLogo(size: 52, showText: true),
             const SizedBox(height: 16),
             const Divider(height: 1),
             Expanded(
-              child: ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                children: [
-                  ...navItems.asMap().entries.map((entry) {
-                    final idx = entry.key;
-                    final item = entry.value;
-                    final isSelected = _currentIndex == idx;
-                    return AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      margin: const EdgeInsets.only(bottom: 6),
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? AppColors.primaryLight.withAlpha(isDark ? 60 : 35)
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(14),
-                        border: isSelected
-                            ? Border.all(color: AppColors.primaryLight.withAlpha(100), width: 1.2)
-                            : null,
-                      ),
-                      child: ListTile(
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        leading: Icon(
-                          item.icon,
-                          color: isSelected ? AppColors.primaryLight : null,
-                        ),
-                        title: Text(
-                          item.label,
-                          style: TextStyle(
-                            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                            color: isSelected ? AppColors.primaryLight : null,
-                          ),
-                        ),
-                        selected: isSelected,
-                        onTap: () {
-                          Navigator.pop(context);
-                          setState(() => _currentIndex = idx);
-                          widget.onDestinationSelected?.call(idx);
-                        },
-                      ),
-                    );
-                  }),
-                ],
+              child: ListView.separated(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+                itemCount: navItems.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 2),
+                itemBuilder: (context, index) {
+                  final item = navItems[index];
+                  final isSelected = _currentIndex == index;
+
+                  return _HoverAnimatedNavTile(
+                    item: item,
+                    isSelected: isSelected,
+                    isDark: isDark,
+                    isCollapsed: false,
+                    onTap: () {
+                      Navigator.pop(context);
+                      setState(() => _currentIndex = index);
+                      widget.onDestinationSelected?.call(index);
+                    },
+                  );
+                },
               ),
             ),
           ],
