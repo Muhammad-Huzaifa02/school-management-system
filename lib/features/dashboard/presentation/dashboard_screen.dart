@@ -227,50 +227,57 @@ class DashboardScreen extends ConsumerWidget {
       case UserRole.owner:
       case UserRole.principal:
         return [
-          const _ActionItem('Approve Pending Requests', Icons.approval_rounded),
+          const _ActionItem('New Student Admission', Icons.person_add_rounded),
+          const _ActionItem('Approve Expense Vouchers', Icons.approval_rounded),
+          const _ActionItem('Publish Exam Date Sheet', Icons.campaign_rounded),
+          const _ActionItem('Generate Fee Challans', Icons.receipt_long_rounded),
           const _ActionItem('Export Institutional Report', Icons.picture_as_pdf_rounded),
-          const _ActionItem('Broadcast Announcement', Icons.campaign_rounded),
+          const _ActionItem('Assign Faculty Substitution', Icons.swap_horiz_rounded),
         ];
       case UserRole.vicePrincipal:
         return [
           const _ActionItem('Review Class Attendance', Icons.fact_check_rounded),
-          const _ActionItem('Assign Substitution', Icons.swap_horiz_rounded),
-          const _ActionItem('Campus Walk Report', Icons.checklist_rtl_rounded),
+          const _ActionItem('Assign Faculty Substitution', Icons.swap_horiz_rounded),
+          const _ActionItem('Campus Discipline Patrol', Icons.checklist_rtl_rounded),
+          const _ActionItem('New Student Admission', Icons.person_add_rounded),
         ];
       case UserRole.teacher:
         return [
           const _ActionItem('Mark Class Attendance', Icons.check_circle_rounded),
-          const _ActionItem('Post Homework Task', Icons.assignment_add),
+          const _ActionItem('Post Homework Assignment', Icons.assignment_add),
           const _ActionItem('Enter Exam Marks', Icons.edit_note_rounded),
+          const _ActionItem('Apply for Faculty Leave', Icons.event_busy_rounded),
         ];
       case UserRole.accountant:
         return [
-          const _ActionItem('Generate Fee Challan', Icons.receipt_long_rounded),
+          const _ActionItem('Generate Batch Fee Challans', Icons.receipt_long_rounded),
           const _ActionItem('Record Payment Voucher', Icons.payments_rounded),
-          const _ActionItem('Print Day Book', Icons.print_rounded),
+          const _ActionItem('Record Expense Voucher', Icons.add_card_rounded),
+          const _ActionItem('Print Day Book Ledger', Icons.print_rounded),
         ];
       case UserRole.admissionsOfficer:
         return [
           const _ActionItem('New Student Admission', Icons.person_add_rounded),
-          const _ActionItem('Verify Documents', Icons.verified_user_rounded),
+          const _ActionItem('Verify Student Documents', Icons.verified_user_rounded),
           const _ActionItem('Issue Admission Slip', Icons.badge_rounded),
+          const _ActionItem('Search Student Directory', Icons.person_search_rounded),
         ];
       case UserRole.examinationController:
         return [
-          const _ActionItem('Publish Date Sheet', Icons.calendar_month_rounded),
-          const _ActionItem('Consolidate Marks', Icons.table_chart_rounded),
-          const _ActionItem('Print Report Cards', Icons.print_rounded),
+          const _ActionItem('Publish Term Date Sheet', Icons.calendar_month_rounded),
+          const _ActionItem('Consolidate Gradebook Marks', Icons.table_chart_rounded),
+          const _ActionItem('Generate Gazette Report Cards', Icons.print_rounded),
         ];
       case UserRole.librarian:
         return [
-          const _ActionItem('Issue Book (Scan QR)', Icons.qr_code_scanner_rounded),
-          const _ActionItem('Return Book', Icons.assignment_return_rounded),
-          const _ActionItem('Add New Book Volume', Icons.add_box_rounded),
+          const _ActionItem('Issue Volume (Scan QR)', Icons.qr_code_scanner_rounded),
+          const _ActionItem('Return Book Volume', Icons.assignment_return_rounded),
+          const _ActionItem('Catalog New Book Unit', Icons.add_box_rounded),
         ];
       case UserRole.transportManager:
         return [
-          const _ActionItem('Track Active Routes', Icons.alt_route_rounded),
           const _ActionItem('Allocate Student Seat', Icons.airline_seat_recline_normal_rounded),
+          const _ActionItem('Track Bus Transit Routes', Icons.alt_route_rounded),
           const _ActionItem('Log Fuel & Maintenance', Icons.local_gas_station_rounded),
         ];
     }

@@ -99,7 +99,7 @@ class _TransportScreenState extends ConsumerState<TransportScreen>
               child: Row(
                 children: [
                   SizedBox(
-                    width: 170,
+                    width: 195,
                     child: _buildMetricTile(
                       'Fleet Capacity',
                       '${transState.totalFleetCapacity} Seats',
@@ -109,7 +109,7 @@ class _TransportScreenState extends ConsumerState<TransportScreen>
                   ),
                   const SizedBox(width: 14),
                   SizedBox(
-                    width: 170,
+                    width: 195,
                     child: _buildMetricTile(
                       'Active Commuters',
                       '${transState.totalOccupiedSeats} Students',
@@ -119,7 +119,7 @@ class _TransportScreenState extends ConsumerState<TransportScreen>
                   ),
                   const SizedBox(width: 14),
                   SizedBox(
-                    width: 170,
+                    width: 195,
                     child: _buildMetricTile(
                       'Fleet Utilization',
                       '${transState.fleetUtilizationRate.toStringAsFixed(1)}%',
@@ -129,7 +129,7 @@ class _TransportScreenState extends ConsumerState<TransportScreen>
                   ),
                   const SizedBox(width: 14),
                   SizedBox(
-                    width: 170,
+                    width: 195,
                     child: _buildMetricTile(
                       'Available Seats',
                       '${transState.totalAvailableSeats} Vacant',
@@ -205,12 +205,24 @@ class _TransportScreenState extends ConsumerState<TransportScreen>
             child: Icon(icon, color: color, size: 22),
           ),
           const SizedBox(width: 12),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(val, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
-              Text(title, style: const TextStyle(fontSize: 11, color: Colors.grey)),
-            ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(val, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                ),
+                Text(
+                  title,
+                  style: const TextStyle(fontSize: 11, color: Colors.grey),
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
+                ),
+              ],
+            ),
           ),
         ],
       ),

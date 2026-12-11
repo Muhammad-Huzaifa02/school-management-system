@@ -5,6 +5,7 @@ import '../theme/app_colors.dart';
 import '../theme/liquid_glass.dart';
 import '../../features/auth/domain/user_role.dart';
 import '../../features/auth/presentation/auth_provider.dart';
+import '../../features/notifications/presentation/notifications_dialog.dart';
 import '../widgets/swiss_science_school_logo.dart';
 import 'responsive_layout.dart';
 
@@ -194,10 +195,24 @@ class _PortalShellState extends ConsumerState<PortalShell> {
             overflow: TextOverflow.ellipsis,
           ),
           const Spacer(),
-          const SizedBox(width: 12),
+          const SizedBox(width: 8),
 
-          // Role selector removed per user request
-
+          // Notifications Bell Icon (Placed BEFORE Theme Switcher)
+          IconButton(
+            tooltip: 'Notifications',
+            icon: const Badge(
+              label: Text('3'),
+              backgroundColor: AppColors.error,
+              child: Icon(
+                Icons.notifications_outlined,
+                size: 20,
+              ),
+            ),
+            onPressed: () {
+              NotificationsDialog.show(context);
+            },
+          ),
+          const SizedBox(width: 4),
 
           // Theme Toggle (Light / Dark)
           IconButton(
@@ -327,102 +342,12 @@ class _PortalShellState extends ConsumerState<PortalShell> {
     required bool isDark,
     required VoidCallback onTap,
   }) {
-    return TweenAnimationBuilder<double>(
-      tween: Tween<double>(begin: 0.0, end: isSelected ? 1.0 : 0.0),
-      duration: const Duration(milliseconds: 250),
-      curve: Curves.easeInOut,
-      builder: (context, value, child) {
-        return InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(14),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
-              color: Color.lerp(
-                Colors.transparent,
-                AppColors.primaryLight.withAlpha(isDark ? 60 : 35),
-                value,
-              ),
-              boxShadow: isSelected
-                  ? [
-                      BoxShadow(
-                        color: AppColors.primaryLight.withAlpha(30),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4),
-                      ),
-                    ]
-                  : [],
-              border: Border.all(
-                color: Color.lerp(
-                      Colors.transparent,
-                      AppColors.primaryLight.withAlpha(120),
-                      value,
-                    ) ??
-                    Colors.transparent,
-                width: 1.2,
-              ),
-            ),
-            child: Tooltip(
-              message: _isSidebarCollapsed ? item.label : '',
-              child: Row(
-                mainAxisAlignment: _isSidebarCollapsed
-                    ? MainAxisAlignment.center
-                    : MainAxisAlignment.start,
-                children: [
-                  Transform.scale(
-                    scale: 1.0 + (value * 0.15),
-                    child: Icon(
-                      item.icon,
-                      size: 20,
-                      color: Color.lerp(
-                        isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
-                        AppColors.primaryLight,
-                        value,
-                      ),
-                    ),
-                  ),
-                  if (!_isSidebarCollapsed) ...[
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Text(
-                        item.label,
-                        style: TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
-                          color: Color.lerp(
-                            isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
-                            isDark ? Colors.white : AppColors.primary,
-                            value,
-                          ),
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    if (isSelected)
-                      Container(
-                        width: 8,
-                        height: 8,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: AppColors.primaryLight,
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.primaryLight.withAlpha(150),
-                              blurRadius: 8,
-                              spreadRadius: 2,
-                            ),
-                          ],
-                        ),
-                      ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-        );
-      },
+    return _HoverAnimatedNavTile(
+      item: item,
+      isSelected: isSelected,
+      isDark: isDark,
+      isCollapsed: _isSidebarCollapsed,
+      onTap: onTap,
     );
   }
 
@@ -485,6 +410,135 @@ class _PortalShellState extends ConsumerState<PortalShell> {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _HoverAnimatedNavTile extends StatefulWidget {
+  final NavItem item;
+  final bool isSelected;
+  final bool isDark;
+  final bool isCollapsed;
+  final VoidCallback onTap;
+
+  const _HoverAnimatedNavTile({
+    required this.item,
+    required this.isSelected,
+    required this.isDark,
+    required this.isCollapsed,
+    required this.onTap,
+  });
+
+  @override
+  State<_HoverAnimatedNavTile> createState() => _HoverAnimatedNavTileState();
+}
+
+class _HoverAnimatedNavTileState extends State<_HoverAnimatedNavTile> {
+  bool _isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: Tooltip(
+        message: widget.isCollapsed ? widget.item.label : '',
+        child: InkWell(
+          onTap: widget.onTap,
+          borderRadius: BorderRadius.circular(14),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              color: widget.isSelected
+                  ? AppColors.primaryLight.withAlpha(widget.isDark ? 60 : 35)
+                  : (_isHovered
+                      ? AppColors.primaryLight.withAlpha(widget.isDark ? 30 : 15)
+                      : Colors.transparent),
+              border: Border.all(
+                color: widget.isSelected
+                    ? AppColors.primaryLight.withAlpha(120)
+                    : (_isHovered
+                        ? AppColors.primaryLight.withAlpha(50)
+                        : Colors.transparent),
+                width: 1.2,
+              ),
+              boxShadow: widget.isSelected || _isHovered
+                  ? [
+                      BoxShadow(
+                        color: AppColors.primaryLight.withAlpha(widget.isSelected ? 30 : 15),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
+                    ]
+                  : [],
+            ),
+            child: Row(
+              mainAxisAlignment: widget.isCollapsed
+                  ? MainAxisAlignment.center
+                  : MainAxisAlignment.start,
+              children: [
+                AnimatedScale(
+                  scale: _isHovered ? 1.25 : (widget.isSelected ? 1.15 : 1.0),
+                  duration: const Duration(milliseconds: 200),
+                  child: AnimatedRotation(
+                    turns: _isHovered ? -0.04 : 0.0,
+                    duration: const Duration(milliseconds: 200),
+                    child: Icon(
+                      widget.item.icon,
+                      size: 20,
+                      color: widget.isSelected || _isHovered
+                          ? AppColors.primaryLight
+                          : (widget.isDark
+                              ? AppColors.darkTextSecondary
+                              : AppColors.lightTextSecondary),
+                    ),
+                  ),
+                ),
+                if (!widget.isCollapsed) ...[
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Text(
+                      widget.item.label,
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: widget.isSelected || _isHovered
+                            ? FontWeight.w800
+                            : FontWeight.w500,
+                        color: widget.isSelected
+                            ? (widget.isDark ? Colors.white : AppColors.primary)
+                            : (_isHovered
+                                ? AppColors.primaryLight
+                                : (widget.isDark
+                                    ? AppColors.darkTextPrimary
+                                    : AppColors.lightTextPrimary)),
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  if (widget.isSelected)
+                    Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: AppColors.primaryLight,
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.primaryLight.withAlpha(150),
+                            blurRadius: 8,
+                            spreadRadius: 2,
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ],
+            ),
+          ),
         ),
       ),
     );

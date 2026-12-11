@@ -9,6 +9,13 @@ import 'notifications_provider.dart';
 class NotificationsDialog extends ConsumerWidget {
   const NotificationsDialog({super.key});
 
+  static void show(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => const NotificationsDialog(),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final notifications = ref.watch(notificationsProvider);

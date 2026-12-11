@@ -94,44 +94,51 @@ class _AuditScreenState extends ConsumerState<AuditScreen>
             const SizedBox(height: 20),
 
             // Top Status Overview
-            Row(
-              children: [
-                Expanded(
-                  child: _buildHealthTile(
-                    'PostgreSQL 16+',
-                    'Operational (4ms)',
-                    Icons.storage_rounded,
-                    AppColors.success,
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 200,
+                    child: _buildHealthTile(
+                      'PostgreSQL 16+',
+                      'Operational (4ms)',
+                      Icons.storage_rounded,
+                      AppColors.success,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: _buildHealthTile(
-                    'Redis & BullMQ',
-                    '7 Queues Active',
-                    Icons.bolt_rounded,
-                    AppColors.secondary,
+                  const SizedBox(width: 14),
+                  SizedBox(
+                    width: 200,
+                    child: _buildHealthTile(
+                      'Redis & BullMQ',
+                      '7 Queues Active',
+                      Icons.bolt_rounded,
+                      AppColors.secondary,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: _buildHealthTile(
-                    'Object Storage (S3)',
-                    'Encrypted & Synced',
-                    Icons.cloud_done_rounded,
-                    AppColors.info,
+                  const SizedBox(width: 14),
+                  SizedBox(
+                    width: 200,
+                    child: _buildHealthTile(
+                      'Object Storage (S3)',
+                      'Encrypted & Synced',
+                      Icons.cloud_done_rounded,
+                      AppColors.info,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: _buildHealthTile(
-                    'Security Alarms',
-                    '1 Rate-Limit Warning',
-                    Icons.shield_rounded,
-                    AppColors.warning,
+                  const SizedBox(width: 14),
+                  SizedBox(
+                    width: 215,
+                    child: _buildHealthTile(
+                      'Security Alarms',
+                      '1 Rate-Limit Warning',
+                      Icons.shield_rounded,
+                      AppColors.warning,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
             const SizedBox(height: 20),
 
@@ -184,24 +191,36 @@ class _AuditScreenState extends ConsumerState<AuditScreen>
   Widget _buildHealthTile(String title, String val, IconData icon, Color color) {
     return LiquidGlassContainer(
       borderRadius: 16,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
               color: color.withAlpha(20),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Icon(icon, color: color, size: 22),
+            child: Icon(icon, color: color, size: 20),
           ),
-          const SizedBox(width: 12),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(val, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
-              Text(title, style: const TextStyle(fontSize: 11, color: Colors.grey)),
-            ],
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(val, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5)),
+                ),
+                Text(
+                  title,
+                  style: const TextStyle(fontSize: 10.5, color: Colors.grey),
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
+                ),
+              ],
+            ),
           ),
         ],
       ),
