@@ -39,9 +39,11 @@ class DashboardScreen extends ConsumerWidget {
           AIAssistantDashboardCard(user: user, isDark: isDark),
           SizedBox(height: isMobile ? 16 : 24),
 
-          // Role-Specific Metrics Grid
-          _buildMetricsSection(context, user, isDark),
-          const SizedBox(height: 24),
+          // Role-Specific Metrics Grid (Hidden on Mobile viewports per user request)
+          if (!isMobile) ...[
+            _buildMetricsSection(context, user, isDark),
+            const SizedBox(height: 24),
+          ],
 
           // Quick Actions
           _buildQuickActionShortcuts(context, user, isDark),
