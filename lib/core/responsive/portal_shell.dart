@@ -511,62 +511,93 @@ class _PortalShellState extends ConsumerState<PortalShell> {
     required bool isDark,
     required VoidCallback onTap,
   }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          color: isSelected
-              ? AppColors.primaryLight.withAlpha(isDark ? 50 : 30)
-              : Colors.transparent,
-          border: isSelected
-              ? Border.all(
-                  color: AppColors.primaryLight.withAlpha(100),
-                  width: 1.2,
-                )
-              : null,
-        ),
-        child: Row(
-          children: [
-            Icon(
-              item.icon,
-              size: 19,
-              color: isSelected
-                  ? AppColors.primaryLight
-                  : (isDark
-                      ? AppColors.darkTextSecondary
-                      : AppColors.lightTextSecondary),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                item.label,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  color: isSelected
-                      ? (isDark ? Colors.white : AppColors.primary)
-                      : (isDark
-                          ? AppColors.darkTextPrimary
-                          : AppColors.lightTextPrimary),
-                ),
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0.0, end: isSelected ? 1.0 : 0.0),
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeInOut,
+      builder: (context, value, child) {
+        return InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(14),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              color: Color.lerp(
+                Colors.transparent,
+                AppColors.primaryLight.withAlpha(isDark ? 60 : 35),
+                value,
+              ),
+              boxShadow: isSelected
+                  ? [
+                      BoxShadow(
+                        color: AppColors.primaryLight.withAlpha(30),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
+                    ]
+                  : [],
+              border: Border.all(
+                color: Color.lerp(
+                      Colors.transparent,
+                      AppColors.primaryLight.withAlpha(120),
+                      value,
+                    ) ??
+                    Colors.transparent,
+                width: 1.2,
               ),
             ),
-            if (isSelected)
-              Container(
-                width: 6,
-                height: 6,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.primaryLight,
+            child: Row(
+              children: [
+                Transform.scale(
+                  scale: 1.0 + (value * 0.15),
+                  child: Icon(
+                    item.icon,
+                    size: 20,
+                    color: Color.lerp(
+                      isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
+                      AppColors.primaryLight,
+                      value,
+                    ),
+                  ),
                 ),
-              ),
-          ],
-        ),
-      ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Text(
+                    item.label,
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
+                      color: Color.lerp(
+                        isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
+                        isDark ? Colors.white : AppColors.primary,
+                        value,
+                      ),
+                    ),
+                  ),
+                ),
+                if (isSelected)
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: AppColors.primaryLight,
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.primaryLight.withAlpha(150),
+                          blurRadius: 8,
+                          spreadRadius: 2,
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -577,8 +608,8 @@ class _PortalShellState extends ConsumerState<PortalShell> {
       child: SafeArea(
         child: Column(
           children: [
-            const SizedBox(height: 16),
-            const SwissScienceSchoolLogo(size: 48, showText: true),
+            const SizedBox(height: 20),
+            const SwissScienceSchoolLogo(size: 56, showText: true),
             const SizedBox(height: 16),
             const Divider(height: 1),
             Expanded(
@@ -589,17 +620,21 @@ class _PortalShellState extends ConsumerState<PortalShell> {
                     final idx = entry.key;
                     final item = entry.value;
                     final isSelected = _currentIndex == idx;
-                    return Container(
-                      margin: const EdgeInsets.only(bottom: 4),
+                    return AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      margin: const EdgeInsets.only(bottom: 6),
                       decoration: BoxDecoration(
                         color: isSelected
-                            ? AppColors.primaryLight.withAlpha(isDark ? 50 : 30)
+                            ? AppColors.primaryLight.withAlpha(isDark ? 60 : 35)
                             : Colors.transparent,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(14),
+                        border: isSelected
+                            ? Border.all(color: AppColors.primaryLight.withAlpha(100), width: 1.2)
+                            : null,
                       ),
                       child: ListTile(
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(14),
                         ),
                         leading: Icon(
                           item.icon,
