@@ -6,7 +6,6 @@ import '../theme/liquid_glass.dart';
 import '../../features/auth/domain/user_role.dart';
 import '../../features/auth/presentation/auth_provider.dart';
 import '../widgets/swiss_science_school_logo.dart';
-import 'global_search_dialog.dart';
 import 'responsive_layout.dart';
 
 class NavItem {
@@ -185,80 +184,16 @@ class _PortalShellState extends ConsumerState<PortalShell> {
           // School Crest & Branding Logo
           const SwissScienceSchoolLogo(size: 28),
           const SizedBox(width: 12),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                schoolConfig.schoolName,
-                style: TextStyle(
-                  fontSize: ResponsiveLayout.isMobile(context) ? 13 : 15,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -0.2,
-                ),
-                overflow: TextOverflow.ellipsis,
-              ),
-              if (ResponsiveLayout.isDesktop(context))
-                Text(
-                  schoolConfig.tagline,
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: isDark
-                        ? AppColors.darkTextSecondary
-                        : AppColors.lightTextSecondary,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-            ],
+          Text(
+            schoolConfig.schoolName,
+            style: TextStyle(
+              fontSize: ResponsiveLayout.isMobile(context) ? 13 : 15,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.2,
+            ),
+            overflow: TextOverflow.ellipsis,
           ),
           const Spacer(),
-
-          // Global Search Trigger (Responsive Icon on Mobile / Capsule on Desktop)
-          if (ResponsiveLayout.isMobile(context))
-            IconButton(
-              icon: const Icon(Icons.search_rounded, size: 20),
-              tooltip: 'Search',
-              onPressed: () {
-                showDialog(
-                  context: context,
-                  builder: (context) => const GlobalSearchDialog(),
-                );
-              },
-            )
-          else
-            InkWell(
-              onTap: () {
-                showDialog(
-                  context: context,
-                  builder: (context) => const GlobalSearchDialog(),
-                );
-              },
-              borderRadius: BorderRadius.circular(12),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                decoration: BoxDecoration(
-                  color: isDark ? Colors.white.withAlpha(15) : Colors.black.withAlpha(10),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: isDark ? Colors.white.withAlpha(20) : Colors.black.withAlpha(15),
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.search_rounded, size: 16, color: Colors.grey),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Search... (Ctrl+K)',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                        color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
           const SizedBox(width: 12),
 
           // Role selector removed per user request
@@ -352,7 +287,7 @@ class _PortalShellState extends ConsumerState<PortalShell> {
       child: LiquidGlassContainer(
         borderRadius: 20,
         padding: EdgeInsets.symmetric(
-          vertical: 20,
+          vertical: 16,
           horizontal: _isSidebarCollapsed ? 8 : 12,
         ),
         child: Column(
@@ -360,25 +295,6 @@ class _PortalShellState extends ConsumerState<PortalShell> {
               ? CrossAxisAlignment.center
               : CrossAxisAlignment.start,
           children: [
-            if (!_isSidebarCollapsed)
-              Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                child: Text(
-                  'NAVIGATION PORTALS',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.8,
-                    color: isDark
-                        ? AppColors.darkTextSecondary
-                        : AppColors.lightTextSecondary,
-                  ),
-                ),
-              )
-            else
-              const Icon(Icons.apps_rounded, size: 20, color: AppColors.primaryLight),
-            const SizedBox(height: 12),
             Expanded(
               child: ListView.separated(
                 itemCount: navItems.length,
@@ -399,7 +315,6 @@ class _PortalShellState extends ConsumerState<PortalShell> {
                 },
               ),
             ),
-            const Divider(height: 24),
           ],
         ),
       ),

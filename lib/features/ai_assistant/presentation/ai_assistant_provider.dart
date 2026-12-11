@@ -25,16 +25,8 @@ class AIAssistantState {
 
 class AIAssistantNotifier extends StateNotifier<AIAssistantState> {
   AIAssistantNotifier()
-      : super(AIAssistantState(
-          messages: [
-            AIMessage(
-              id: 'init-001',
-              sender: MessageSender.ai,
-              timestamp: DateTime.now().subtract(const Duration(minutes: 5)),
-              text: 'Welcome to the Autonomous Governed AI Sentinel for Swiss Science School.\n\n'
-                  'I am connected to the school\'s central database with strict Role-Based Access Control (RBAC). What operational intelligence can I retrieve for you today?',
-            ),
-          ],
+      : super(const AIAssistantState(
+          messages: [],
         ));
 
   Future<void> sendMessage(String text, UserRole role) async {
