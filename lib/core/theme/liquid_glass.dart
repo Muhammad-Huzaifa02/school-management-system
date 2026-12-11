@@ -99,8 +99,8 @@ class LiquidGlassContainer extends StatelessWidget {
   }
 }
 
-/// A specialized glassmorphic card with a subtle top specular highlight.
-class LiquidGlassCard extends StatelessWidget {
+/// A specialized glassmorphic card with a subtle top specular highlight and smooth hover scale.
+class LiquidGlassCard extends StatefulWidget {
   final Widget child;
   final EdgeInsetsGeometry? padding;
   final EdgeInsetsGeometry? margin;
@@ -119,28 +119,44 @@ class LiquidGlassCard extends StatelessWidget {
   });
 
   @override
+  State<LiquidGlassCard> createState() => _LiquidGlassCardState();
+}
+
+class _LiquidGlassCardState extends State<LiquidGlassCard> {
+  bool _isHovered = false;
+
+  @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return LiquidGlassContainer(
-      borderRadius: borderRadius,
-      padding: padding ?? const EdgeInsets.all(20.0),
-      margin: margin,
-      onTap: onTap,
-      gradient: LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: isDark
-            ? [
-                (accentColor ?? Colors.white).withAlpha(15),
-                AppColors.darkGlassSurface,
-              ]
-            : [
-                (accentColor ?? Colors.white).withAlpha(40),
-                AppColors.lightGlassSurface,
-              ],
+    return MouseRegion(
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: AnimatedScale(
+        scale: _isHovered ? 1.015 : 1.0,
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOutCubic,
+        child: LiquidGlassContainer(
+          borderRadius: widget.borderRadius,
+          padding: widget.padding ?? const EdgeInsets.all(20.0),
+          margin: widget.margin,
+          onTap: widget.onTap,
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: isDark
+                ? [
+                    (widget.accentColor ?? Colors.white).withAlpha(_isHovered ? 25 : 15),
+                    AppColors.darkGlassSurface,
+                  ]
+                : [
+                    (widget.accentColor ?? Colors.white).withAlpha(_isHovered ? 60 : 40),
+                    AppColors.lightGlassSurface,
+                  ],
+          ),
+          child: widget.child,
+        ),
       ),
-      child: child,
     );
   }
 }
