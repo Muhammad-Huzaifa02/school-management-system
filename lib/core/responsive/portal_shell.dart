@@ -290,30 +290,6 @@ class _PortalShellState extends ConsumerState<PortalShell> {
                       ),
                     ),
                   ),
-                  if (ResponsiveLayout.isDesktop(context)) ...[
-                    const SizedBox(width: 8),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          user.name,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        Text(
-                          user.department,
-                          style: TextStyle(
-                            fontSize: 10,
-                            color: isDark
-                                ? AppColors.darkTextSecondary
-                                : AppColors.lightTextSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
                 ],
               ),
               itemBuilder: (ctx) => [

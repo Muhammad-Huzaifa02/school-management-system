@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/liquid_glass.dart';
 import '../../../core/responsive/responsive_layout.dart';
+import 'ai_assistant_dashboard_card.dart';
 import '../../auth/domain/user_model.dart';
 import '../../auth/domain/user_role.dart';
 import '../../auth/presentation/auth_provider.dart';
@@ -34,8 +35,8 @@ class DashboardScreen extends ConsumerWidget {
           _buildWelcomeHeader(context, user, isDark),
           SizedBox(height: isMobile ? 14 : 20),
 
-          // AI Assistant Card (Prominently displayed after Welcome Card on every user dashboard)
-          _buildGovernedAIAssistantCard(context, user, isDark),
+          // AI Assistant Card (ChatGPT-Style Modern Card displayed on every user dashboard)
+          AIAssistantDashboardCard(user: user, isDark: isDark),
           SizedBox(height: isMobile ? 16 : 24),
 
           // Role-Specific Metrics Grid
@@ -185,119 +186,6 @@ class DashboardScreen extends ConsumerWidget {
         },
       );
     });
-  }
-
-  Widget _buildGovernedAIAssistantCard(
-      BuildContext context, UserModel user, bool isDark) {
-    return LiquidGlassContainer(
-      borderRadius: 20,
-      padding: const EdgeInsets.all(20),
-      surfaceColor: AppColors.accent.withAlpha(isDark ? 30 : 15),
-      borderColor: AppColors.accent.withAlpha(isDark ? 80 : 50),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: AppColors.accent.withAlpha(40),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Icon(Icons.auto_awesome_rounded,
-                    color: AppColors.accent, size: 20),
-              ),
-              const SizedBox(width: 12),
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'AI Assistant',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.accent,
-                      ),
-                    ),
-                    Text(
-                      'Role-Bounded Operational Intelligence',
-                      style: TextStyle(fontSize: 11, color: Colors.grey),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Text(
-            'Ask intelligent queries bounded strictly by your authority level (${user.role.displayName}):',
-            style: const TextStyle(fontSize: 12),
-          ),
-          const SizedBox(height: 12),
-          ..._getPromptsForRole(user.role).map((p) => _buildAIPromptChip(p)),
-        ],
-      ),
-    );
-  }
-
-  List<String> _getPromptsForRole(UserRole role) {
-    switch (role) {
-      case UserRole.teacher:
-        return [
-          'Help me plan my Physics lesson for Grade 10',
-          'Summarize pending student homework submissions',
-          'Check today class attendance percentage',
-        ];
-      case UserRole.accountant:
-        return [
-          'Summarize monthly fee collection status in PKR',
-          'Check pending unpaid challan count',
-          'Review expense voucher approval thresholds',
-        ];
-      case UserRole.librarian:
-      case UserRole.transportManager:
-        return [
-          'Check library overdue book circulation alerts',
-          'Review active fleet bus route utilization',
-          'Generate daily operational activity report',
-        ];
-      default:
-        return [
-          'Generate today\'s institutional operational summary',
-          'Check fee recovery vs last month',
-          'Highlight student attendance anomalies',
-        ];
-    }
-  }
-
-  Widget _buildAIPromptChip(String text) {
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(bottom: 6),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.white.withAlpha(20),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.accent.withAlpha(30)),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.chat_bubble_outline_rounded,
-              size: 13, color: AppColors.accent),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              text,
-              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500),
-            ),
-          ),
-          const Icon(Icons.arrow_forward_rounded,
-              size: 13, color: AppColors.accent),
-        ],
-      ),
-    );
   }
 
   Widget _buildQuickActionShortcuts(

@@ -5,7 +5,7 @@ import '../../../core/theme/app_colors.dart';
 /// Swiss Science School.
 enum UserRole {
   owner(
-    displayName: 'Owner / Board',
+    displayName: 'Owner',
     description: 'Institutional oversight, policy approvals, and global audit.',
     icon: Icons.verified_user_rounded,
     color: AppColors.ownerBadge,
