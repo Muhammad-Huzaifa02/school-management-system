@@ -38,42 +38,24 @@ class DashboardScreen extends ConsumerWidget {
           _buildMetricsSection(context, user, isDark),
           const SizedBox(height: 28),
 
-          // Main Interactive Workspace: 2-Column on Desktop
+          // Main Interactive Workspace: AI Assistant & Quick Actions
           if (ResponsiveLayout.isDesktop(context))
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  flex: 3,
-                  child: Column(
-                    children: [
-                      _buildRoleWorkArea(context, user, isDark),
-                      const SizedBox(height: 24),
-                      _buildRecentActivity(context, user, isDark),
-                    ],
-                  ),
+                  child: _buildGovernedAIAssistantCard(context, user, isDark),
                 ),
                 const SizedBox(width: 24),
                 Expanded(
-                  flex: 2,
-                  child: Column(
-                    children: [
-                      _buildGovernedAIAssistantCard(context, user, isDark),
-                      const SizedBox(height: 24),
-                      _buildQuickActionShortcuts(context, user, isDark),
-                    ],
-                  ),
+                  child: _buildQuickActionShortcuts(context, user, isDark),
                 ),
               ],
             )
           else ...[
-            _buildRoleWorkArea(context, user, isDark),
-            const SizedBox(height: 24),
             _buildGovernedAIAssistantCard(context, user, isDark),
             const SizedBox(height: 24),
             _buildQuickActionShortcuts(context, user, isDark),
-            const SizedBox(height: 24),
-            _buildRecentActivity(context, user, isDark),
           ],
         ],
       ),
@@ -218,137 +200,6 @@ class DashboardScreen extends ConsumerWidget {
     });
   }
 
-  Widget _buildRoleWorkArea(
-      BuildContext context, UserModel user, bool isDark) {
-    return LiquidGlassContainer(
-      borderRadius: 20,
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                '${user.role.displayName} Workspace Overview',
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              TextButton.icon(
-                onPressed: () {},
-                icon: const Icon(Icons.refresh_rounded, size: 16),
-                label: const Text('Refresh'),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          _buildRoleSpecificDetails(user.role, isDark),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildRoleSpecificDetails(UserRole role, bool isDark) {
-    switch (role) {
-      case UserRole.owner:
-      case UserRole.principal:
-        return Column(
-          children: [
-            _buildInfoRow('Institution Status', 'Swiss Science School (Single Campus)', Icons.location_city_rounded),
-            _buildInfoRow('Student Enrollment', '1,420 / 2,000 Capacity (71% Utilized)', Icons.people_outline),
-            _buildInfoRow('Monthly Fee Realization', 'PKR 4,850,000 / 5,200,000 (93.2%)', Icons.monetization_on_outlined),
-            _buildInfoRow('Overall Daily Attendance', '94.6% Students | 98.1% Teaching Staff', Icons.fact_check_outlined),
-          ],
-        );
-      case UserRole.vicePrincipal:
-        return Column(
-          children: [
-            _buildInfoRow('Active Classrooms', '42 Active Sections (Grade 1 - 10)', Icons.meeting_room_outlined),
-            _buildInfoRow('Teacher Substitution Needed', '2 Teachers on approved casual leave', Icons.warning_amber_rounded),
-            _buildInfoRow('Student Disciplinary Reports', '0 Critical Flags this week', Icons.security_rounded),
-            _buildInfoRow('Supervision Rounds', 'Morning inspection logged at 08:15 AM', Icons.schedule_rounded),
-          ],
-        );
-      case UserRole.teacher:
-        return Column(
-          children: [
-            _buildInfoRow('My Assigned Classes', 'Grade 10-A (Physics), Grade 9-B (Science)', Icons.class_outlined),
-            _buildInfoRow('Today\'s Attendance', 'Grade 10-A marked (38/40 Present)', Icons.check_circle_outline),
-            _buildInfoRow('Pending Homework Reviews', '14 Submissions awaiting feedback', Icons.assignment_outlined),
-            _buildInfoRow('Upcoming Assessments', 'Mid-Term Physics Paper due Nov 28', Icons.calendar_today_outlined),
-          ],
-        );
-      case UserRole.accountant:
-        return Column(
-          children: [
-            _buildInfoRow('Fee Challans Active', '1,420 Challans issued for Current Month', Icons.receipt_long_rounded),
-            _buildInfoRow('Today\'s Over-the-Counter Vouchers', 'PKR 142,500 collected across 18 vouchers', Icons.payments_outlined),
-            _buildInfoRow('Unpaid Dues Pipeline', '92 Challans awaiting clearing', Icons.timer_outlined),
-            _buildInfoRow('Staff Payroll Status', 'November Payroll Draft ready for Owner approval', Icons.request_quote_outlined),
-          ],
-        );
-      case UserRole.admissionsOfficer:
-        return Column(
-          children: [
-            _buildInfoRow('New Inquiries This Week', '46 Prospective Applicant Inquiries', Icons.contact_support_outlined),
-            _buildInfoRow('Applications Under Review', '18 Verification Pending', Icons.hourglass_top_rounded),
-            _buildInfoRow('Confirmed Registrations', '32 Students enrolled for upcoming session', Icons.how_to_reg_outlined),
-            _buildInfoRow('Quota Availability', 'Primary: 45 seats | Secondary: 28 seats', Icons.event_seat_outlined),
-          ],
-        );
-      case UserRole.examinationController:
-        return Column(
-          children: [
-            _buildInfoRow('Active Examination Term', 'Mid-Term Examinations 2026', Icons.grading_rounded),
-            _buildInfoRow('Marks Submission Rate', '28 / 34 Sections finalized marks', Icons.done_all_rounded),
-            _buildInfoRow('Grade Distribution', '32% A+, 44% A, 18% B, 6% C', Icons.bar_chart_rounded),
-            _buildInfoRow('Report Card Printing', 'Awaiting Principal final sign-off', Icons.print_outlined),
-          ],
-        );
-      case UserRole.librarian:
-        return Column(
-          children: [
-            _buildInfoRow('Library Holdings', '14,250 Cataloged Volumes with Barcodes', Icons.library_books_rounded),
-            _buildInfoRow('Books Currently Issued', '342 Books in circulation', Icons.import_contacts_rounded),
-            _buildInfoRow('Overdue Books', '14 Returns past due (Notifications sent)', Icons.notification_important_outlined),
-            _buildInfoRow('New Acquisitions', '65 Reference manuals processed', Icons.bookmark_add_outlined),
-          ],
-        );
-      case UserRole.transportManager:
-        return Column(
-          children: [
-            _buildInfoRow('Active Fleet Status', '12 Buses operational | 0 under maintenance', Icons.directions_bus_filled_rounded),
-            _buildInfoRow('Total Commuters', '480 Students & 24 Staff allocated', Icons.pin_drop_outlined),
-            _buildInfoRow('Active Routes', '8 Morning & Afternoon transit corridors', Icons.alt_route_rounded),
-            _buildInfoRow('Fleet Fuel & Fitness', 'All vehicles verified compliant for Nov', Icons.local_gas_station_rounded),
-          ],
-        );
-    }
-  }
-
-  Widget _buildInfoRow(String title, String subtitle, IconData icon) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        children: [
-          Icon(icon, size: 18, color: AppColors.primaryLight),
-          const SizedBox(width: 12),
-          Text(
-            title,
-            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
-          ),
-          const Spacer(),
-          Text(
-            subtitle,
-            style: const TextStyle(fontSize: 12, color: Colors.grey),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildGovernedAIAssistantCard(
       BuildContext context, UserModel user, bool isDark) {
     return LiquidGlassContainer(
@@ -463,54 +314,6 @@ class DashboardScreen extends ConsumerWidget {
                 ),
               );
             }).toList(),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildRecentActivity(
-      BuildContext context, UserModel user, bool isDark) {
-    return LiquidGlassContainer(
-      borderRadius: 20,
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Audit & Operational Feed',
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 12),
-          _buildActivityItem('Student Admission #2026-104 verified by Admissions Officer', '12 mins ago'),
-          _buildActivityItem('Fee Challan #CH-8842 payment recorded (PKR 8,500)', '35 mins ago'),
-          _buildActivityItem('Daily Attendance closed for Section 10-A by M. Naveed', '1 hr ago'),
-          _buildActivityItem('Library fine cleared: Barcode #BK-4912', '2 hrs ago'),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildActivityItem(String message, String time) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Padding(
-            padding: EdgeInsets.only(top: 4),
-            child: Icon(Icons.circle, size: 7, color: AppColors.primaryLight),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              message,
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
-            ),
-          ),
-          Text(
-            time,
-            style: const TextStyle(fontSize: 11, color: Colors.grey),
           ),
         ],
       ),
