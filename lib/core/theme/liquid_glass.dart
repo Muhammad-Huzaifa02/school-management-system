@@ -26,7 +26,7 @@ class LiquidGlassContainer extends StatelessWidget {
     super.key,
     required this.child,
     this.blur = 16.0,
-    this.borderRadius = 16.0,
+    this.borderRadius = 14.0,
     this.padding,
     this.margin,
     this.surfaceColor,
@@ -58,7 +58,7 @@ class LiquidGlassContainer extends StatelessWidget {
         child: Container(
           width: width,
           height: height,
-          padding: padding ?? const EdgeInsets.all(16.0),
+          padding: padding ?? const EdgeInsets.all(12.0),
           decoration: BoxDecoration(
             color: surfaceColor ?? defaultSurfaceColor,
             borderRadius: BorderRadius.circular(borderRadius),
@@ -115,7 +115,7 @@ class LiquidGlassCard extends StatefulWidget {
     this.margin,
     this.onTap,
     this.accentColor,
-    this.borderRadius = 16.0,
+    this.borderRadius = 14.0,
   });
 
   @override
@@ -138,7 +138,7 @@ class _LiquidGlassCardState extends State<LiquidGlassCard> {
         curve: Curves.easeOutCubic,
         child: LiquidGlassContainer(
           borderRadius: widget.borderRadius,
-          padding: widget.padding ?? const EdgeInsets.all(20.0),
+          padding: widget.padding ?? const EdgeInsets.all(14.0),
           margin: widget.margin,
           onTap: widget.onTap,
           gradient: LinearGradient(
@@ -177,7 +177,7 @@ class LiquidGlassBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         color: color.withAlpha(25),
         borderRadius: BorderRadius.circular(20),
