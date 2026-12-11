@@ -32,31 +32,18 @@ class DashboardScreen extends ConsumerWidget {
         children: [
           // Welcome Header with Liquid Glass Card
           _buildWelcomeHeader(context, user, isDark),
+          SizedBox(height: isMobile ? 14 : 20),
+
+          // AI Assistant Card (Prominently displayed after Welcome Card on every user dashboard)
+          _buildGovernedAIAssistantCard(context, user, isDark),
           SizedBox(height: isMobile ? 16 : 24),
 
           // Role-Specific Metrics Grid
           _buildMetricsSection(context, user, isDark),
-          const SizedBox(height: 28),
+          const SizedBox(height: 24),
 
-          // Main Interactive Workspace: AI Assistant & Quick Actions
-          if (ResponsiveLayout.isDesktop(context))
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: _buildGovernedAIAssistantCard(context, user, isDark),
-                ),
-                const SizedBox(width: 24),
-                Expanded(
-                  child: _buildQuickActionShortcuts(context, user, isDark),
-                ),
-              ],
-            )
-          else ...[
-            _buildGovernedAIAssistantCard(context, user, isDark),
-            const SizedBox(height: 24),
-            _buildQuickActionShortcuts(context, user, isDark),
-          ],
+          // Quick Actions
+          _buildQuickActionShortcuts(context, user, isDark),
         ],
       ),
     );
@@ -227,7 +214,7 @@ class DashboardScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Governed AI Sentinel',
+                      'AI Assistant',
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
@@ -235,7 +222,7 @@ class DashboardScreen extends ConsumerWidget {
                       ),
                     ),
                     Text(
-                      'Role-Bounded Intelligence',
+                      'Role-Bounded Operational Intelligence',
                       style: TextStyle(fontSize: 11, color: Colors.grey),
                     ),
                   ],
@@ -249,12 +236,40 @@ class DashboardScreen extends ConsumerWidget {
             style: const TextStyle(fontSize: 12),
           ),
           const SizedBox(height: 12),
-          _buildAIPromptChip('Generate today\'s operational summary'),
-          _buildAIPromptChip('Check fee recovery vs last month'),
-          _buildAIPromptChip('Highlight student attendance anomalies'),
+          ..._getPromptsForRole(user.role).map((p) => _buildAIPromptChip(p)),
         ],
       ),
     );
+  }
+
+  List<String> _getPromptsForRole(UserRole role) {
+    switch (role) {
+      case UserRole.teacher:
+        return [
+          'Help me plan my Physics lesson for Grade 10',
+          'Summarize pending student homework submissions',
+          'Check today class attendance percentage',
+        ];
+      case UserRole.accountant:
+        return [
+          'Summarize monthly fee collection status in PKR',
+          'Check pending unpaid challan count',
+          'Review expense voucher approval thresholds',
+        ];
+      case UserRole.librarian:
+      case UserRole.transportManager:
+        return [
+          'Check library overdue book circulation alerts',
+          'Review active fleet bus route utilization',
+          'Generate daily operational activity report',
+        ];
+      default:
+        return [
+          'Generate today\'s institutional operational summary',
+          'Check fee recovery vs last month',
+          'Highlight student attendance anomalies',
+        ];
+    }
   }
 
   Widget _buildAIPromptChip(String text) {

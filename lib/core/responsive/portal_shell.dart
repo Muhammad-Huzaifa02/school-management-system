@@ -90,11 +90,7 @@ class _PortalShellState extends ConsumerState<PortalShell> {
         icon: Icons.directions_bus_rounded,
         route: '/transport',
       ),
-      const NavItem(
-        label: 'Governed AI Assistant',
-        icon: Icons.auto_awesome_rounded,
-        route: '/ai-assistant',
-      ),
+
       const NavItem(
         label: 'System & Audit Logs',
         icon: Icons.admin_panel_settings_rounded,

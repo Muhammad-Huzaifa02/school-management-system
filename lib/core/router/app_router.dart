@@ -10,7 +10,6 @@ import '../../features/finance/presentation/finance_screen.dart';
 import '../../features/staff/presentation/staff_screen.dart';
 import '../../features/library/presentation/library_screen.dart';
 import '../../features/transport/presentation/transport_screen.dart';
-import '../../features/ai_assistant/presentation/ai_assistant_screen.dart';
 import '../../features/audit/presentation/audit_screen.dart';
 import '../responsive/portal_shell.dart';
 
@@ -54,10 +53,8 @@ final routerProvider = Provider<GoRouter>((ref) {
             selectedIndex = 6;
           } else if (location.startsWith('/transport')) {
             selectedIndex = 7;
-          } else if (location.startsWith('/ai-assistant')) {
-            selectedIndex = 8;
           } else if (location.startsWith('/audit')) {
-            selectedIndex = 9;
+            selectedIndex = 8;
           }
 
           return PortalShell(
@@ -89,9 +86,6 @@ final routerProvider = Provider<GoRouter>((ref) {
                   context.go('/transport');
                   break;
                 case 8:
-                  context.go('/ai-assistant');
-                  break;
-                case 9:
                   context.go('/audit');
                   break;
               }
@@ -131,10 +125,6 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/transport',
             builder: (context, state) => const TransportScreen(),
-          ),
-          GoRoute(
-            path: '/ai-assistant',
-            builder: (context, state) => const AIAssistantScreen(),
           ),
           GoRoute(
             path: '/audit',
