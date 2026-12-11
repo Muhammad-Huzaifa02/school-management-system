@@ -41,6 +41,7 @@ class PortalShell extends ConsumerStatefulWidget {
 
 class _PortalShellState extends ConsumerState<PortalShell> {
   int _currentIndex = 0;
+  bool _isSidebarCollapsed = false;
 
   @override
   void initState() {
@@ -165,13 +166,22 @@ class _PortalShellState extends ConsumerState<PortalShell> {
           : AppColors.lightGlassSurface.withAlpha(240),
       child: Row(
         children: [
-          if (!ResponsiveLayout.isDesktop(context))
-            Builder(
-              builder: (ctx) => IconButton(
-                icon: const Icon(Icons.menu_rounded),
-                onPressed: () => Scaffold.of(ctx).openDrawer(),
-              ),
+          // Slidebar Toggle Button - Placed BEFORE the School Logo on all devices
+          Builder(
+            builder: (ctx) => IconButton(
+              icon: const Icon(Icons.menu_rounded, size: 22),
+              tooltip: 'Toggle Navigation Sidebar',
+              onPressed: () {
+                if (ResponsiveLayout.isDesktop(ctx)) {
+                  setState(() => _isSidebarCollapsed = !_isSidebarCollapsed);
+                } else {
+                  Scaffold.of(ctx).openDrawer();
+                }
+              },
             ),
+          ),
+          const SizedBox(width: 4),
+
           // School Crest & Branding Logo
           const SwissScienceSchoolLogo(size: 28),
           const SizedBox(width: 12),
@@ -334,29 +344,40 @@ class _PortalShellState extends ConsumerState<PortalShell> {
   }
 
   Widget _buildDesktopSidebar(List<NavItem> navItems, bool isDark) {
-    return Container(
-      width: 260,
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeInOutCubic,
+      width: _isSidebarCollapsed ? 76 : 260,
       margin: const EdgeInsets.all(16),
       child: LiquidGlassContainer(
         borderRadius: 20,
-        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
+        padding: EdgeInsets.symmetric(
+          vertical: 20,
+          horizontal: _isSidebarCollapsed ? 8 : 12,
+        ),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: _isSidebarCollapsed
+              ? CrossAxisAlignment.center
+              : CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              child: Text(
-                'NAVIGATION PORTALS',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.8,
-                  color: isDark
-                      ? AppColors.darkTextSecondary
-                      : AppColors.lightTextSecondary,
+            if (!_isSidebarCollapsed)
+              Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                child: Text(
+                  'NAVIGATION PORTALS',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.8,
+                    color: isDark
+                        ? AppColors.darkTextSecondary
+                        : AppColors.lightTextSecondary,
+                  ),
                 ),
-              ),
-            ),
+              )
+            else
+              const Icon(Icons.apps_rounded, size: 20, color: AppColors.primaryLight),
             const SizedBox(height: 12),
             Expanded(
               child: ListView.separated(
@@ -428,52 +449,61 @@ class _PortalShellState extends ConsumerState<PortalShell> {
                 width: 1.2,
               ),
             ),
-            child: Row(
-              children: [
-                Transform.scale(
-                  scale: 1.0 + (value * 0.15),
-                  child: Icon(
-                    item.icon,
-                    size: 20,
-                    color: Color.lerp(
-                      isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
-                      AppColors.primaryLight,
-                      value,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Text(
-                    item.label,
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
+            child: Tooltip(
+              message: _isSidebarCollapsed ? item.label : '',
+              child: Row(
+                mainAxisAlignment: _isSidebarCollapsed
+                    ? MainAxisAlignment.center
+                    : MainAxisAlignment.start,
+                children: [
+                  Transform.scale(
+                    scale: 1.0 + (value * 0.15),
+                    child: Icon(
+                      item.icon,
+                      size: 20,
                       color: Color.lerp(
-                        isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
-                        isDark ? Colors.white : AppColors.primary,
+                        isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
+                        AppColors.primaryLight,
                         value,
                       ),
                     ),
                   ),
-                ),
-                if (isSelected)
-                  Container(
-                    width: 8,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: AppColors.primaryLight,
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.primaryLight.withAlpha(150),
-                          blurRadius: 8,
-                          spreadRadius: 2,
+                  if (!_isSidebarCollapsed) ...[
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Text(
+                        item.label,
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
+                          color: Color.lerp(
+                            isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
+                            isDark ? Colors.white : AppColors.primary,
+                            value,
+                          ),
                         ),
-                      ],
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
-                  ),
-              ],
+                    if (isSelected)
+                      Container(
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: AppColors.primaryLight,
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.primaryLight.withAlpha(150),
+                              blurRadius: 8,
+                              spreadRadius: 2,
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ],
+              ),
             ),
           ),
         );
