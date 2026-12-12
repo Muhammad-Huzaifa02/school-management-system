@@ -181,7 +181,8 @@ class _NewAdmissionDialogState extends ConsumerState<NewAdmissionDialog> {
 
                   Row(
                     children: [
-                      Expanded(
+                      SizedBox(
+                        width: 120,
                         child: DropdownButtonFormField<String>(
                           initialValue: _gender,
                           decoration: const InputDecoration(labelText: 'Gender'),
@@ -192,7 +193,7 @@ class _NewAdmissionDialogState extends ConsumerState<NewAdmissionDialog> {
                           onChanged: (v) => setState(() => _gender = v!),
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 8),
                       Expanded(
                         child: DropdownButtonFormField<String>(
                           initialValue: _grade,

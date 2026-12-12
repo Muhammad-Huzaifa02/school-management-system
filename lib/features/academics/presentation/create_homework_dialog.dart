@@ -120,19 +120,18 @@ class _CreateHomeworkDialogState extends ConsumerState<CreateHomeworkDialog> {
                 const Divider(),
                 const SizedBox(height: 14),
 
+                DropdownButtonFormField<String>(
+                  initialValue: _subject,
+                  decoration: const InputDecoration(labelText: 'Subject'),
+                  items: ['Physics', 'Mathematics', 'Chemistry', 'Biology', 'English Compulsory', 'Urdu', 'Computer Science']
+                      .map((s) => DropdownMenuItem(value: s, child: Text(s)))
+                      .toList(),
+                  onChanged: (v) => setState(() => _subject = v!),
+                ),
+                const SizedBox(height: 12),
+
                 Row(
                   children: [
-                    Expanded(
-                      child: DropdownButtonFormField<String>(
-                        initialValue: _subject,
-                        decoration: const InputDecoration(labelText: 'Subject'),
-                        items: ['Physics', 'Mathematics', 'Chemistry', 'Biology', 'English Compulsory', 'Urdu', 'Computer Science']
-                            .map((s) => DropdownMenuItem(value: s, child: Text(s)))
-                            .toList(),
-                        onChanged: (v) => setState(() => _subject = v!),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
                     Expanded(
                       child: DropdownButtonFormField<String>(
                         initialValue: _grade,

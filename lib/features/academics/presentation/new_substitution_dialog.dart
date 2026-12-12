@@ -141,26 +141,24 @@ class _NewSubstitutionDialogState extends ConsumerState<NewSubstitutionDialog> {
                 ),
                 const SizedBox(height: 14),
 
+                DropdownButtonFormField<String>(
+                  initialValue: _period,
+                  decoration: const InputDecoration(labelText: 'Period'),
+                  items: [
+                    'Period 1 (08:00 AM - 08:45 AM)',
+                    'Period 2 (08:45 AM - 09:30 AM)',
+                    'Period 3 (09:30 AM - 10:15 AM)',
+                    'Period 4 (10:15 AM - 11:00 AM)',
+                    'Period 5 (11:30 AM - 12:15 PM)',
+                    'Period 6 (12:15 PM - 01:00 PM)',
+                    'Period 7 (01:00 PM - 01:45 PM)',
+                  ].map((p) => DropdownMenuItem(value: p, child: Text(p, style: const TextStyle(fontSize: 12)))).toList(),
+                  onChanged: (v) => setState(() => _period = v!),
+                ),
+                const SizedBox(height: 14),
+
                 Row(
                   children: [
-                    Expanded(
-                      flex: 2,
-                      child: DropdownButtonFormField<String>(
-                        initialValue: _period,
-                        decoration: const InputDecoration(labelText: 'Period'),
-                        items: [
-                          'Period 1 (08:00 AM - 08:45 AM)',
-                          'Period 2 (08:45 AM - 09:30 AM)',
-                          'Period 3 (09:30 AM - 10:15 AM)',
-                          'Period 4 (10:15 AM - 11:00 AM)',
-                          'Period 5 (11:30 AM - 12:15 PM)',
-                          'Period 6 (12:15 PM - 01:00 PM)',
-                          'Period 7 (01:00 PM - 01:45 PM)',
-                        ].map((p) => DropdownMenuItem(value: p, child: Text(p, style: const TextStyle(fontSize: 12)))).toList(),
-                        onChanged: (v) => setState(() => _period = v!),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
                     Expanded(
                       child: DropdownButtonFormField<String>(
                         initialValue: _grade,
