@@ -64,16 +64,6 @@ class _AuditScreenState extends ConsumerState<AuditScreen>
                         ),
                         overflow: TextOverflow.ellipsis,
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Authoritative immutable logs, security alarms & recovery telemetry',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                        maxLines: 2,
-                      ),
                     ],
                   ),
                 ),

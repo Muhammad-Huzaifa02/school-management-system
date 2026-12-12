@@ -77,18 +77,6 @@ class _StudentsScreenState extends ConsumerState<StudentsScreen>
                       ),
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Centralized enrollment, verification, and student lifecycle',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: isDark
-                            ? AppColors.darkTextSecondary
-                            : AppColors.lightTextSecondary,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                      maxLines: 2,
-                    ),
                   ],
                 ),
                 if (canRegisterAdmission)
@@ -101,10 +89,10 @@ class _StudentsScreenState extends ConsumerState<StudentsScreen>
             ),
             const SizedBox(height: 20),
 
-            // Navigation Tabs with Liquid Glass Styling
+            // Navigation Tabs with Sliding Pill Animation
             LiquidGlassContainer(
-              borderRadius: 14,
-              padding: const EdgeInsets.all(6),
+              borderRadius: 16,
+              padding: const EdgeInsets.all(4),
               child: TabBar(
                 controller: _tabController,
                 isScrollable: true,
@@ -112,17 +100,22 @@ class _StudentsScreenState extends ConsumerState<StudentsScreen>
                 dividerColor: Colors.transparent,
                 indicatorSize: TabBarIndicatorSize.tab,
                 indicator: BoxDecoration(
-                  borderRadius: BorderRadius.circular(10),
-                  color: AppColors.primaryLight.withAlpha(isDark ? 60 : 35),
-                  border: Border.all(
-                    color: AppColors.primaryLight.withAlpha(100),
-                  ),
+                  borderRadius: BorderRadius.circular(12),
+                  color: AppColors.primary,
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.primary.withAlpha(90),
+                      blurRadius: 10,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
                 ),
-                labelColor: isDark ? Colors.white : AppColors.primary,
+                labelColor: Colors.white,
                 unselectedLabelColor: isDark
                     ? AppColors.darkTextSecondary
                     : AppColors.lightTextSecondary,
                 labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 13),
                 tabs: [
                   Tab(
                     icon: const Icon(Icons.people_outline, size: 18),

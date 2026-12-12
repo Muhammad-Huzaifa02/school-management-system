@@ -77,18 +77,6 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen>
                       ),
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '3-copy fee challans, collections, day book ledger & multi-tier approvals',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: isDark
-                            ? AppColors.darkTextSecondary
-                            : AppColors.lightTextSecondary,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                      maxLines: 2,
-                    ),
                   ],
                 ),
                 if (canRecordExpense)
@@ -108,10 +96,10 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen>
             _buildFinancialOverview(context, financeState, isDark),
             const SizedBox(height: 20),
 
-            // Tabs
+            // Tabs with Sliding Pill Animation
             LiquidGlassContainer(
-              borderRadius: 14,
-              padding: const EdgeInsets.all(6),
+              borderRadius: 16,
+              padding: const EdgeInsets.all(4),
               child: TabBar(
                 controller: _tabController,
                 isScrollable: true,
@@ -119,17 +107,22 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen>
                 dividerColor: Colors.transparent,
                 indicatorSize: TabBarIndicatorSize.tab,
                 indicator: BoxDecoration(
-                  borderRadius: BorderRadius.circular(10),
-                  color: AppColors.primaryLight.withAlpha(isDark ? 60 : 35),
-                  border: Border.all(
-                    color: AppColors.primaryLight.withAlpha(100),
-                  ),
+                  borderRadius: BorderRadius.circular(12),
+                  color: AppColors.primary,
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.primary.withAlpha(90),
+                      blurRadius: 10,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
                 ),
-                labelColor: isDark ? Colors.white : AppColors.primary,
+                labelColor: Colors.white,
                 unselectedLabelColor: isDark
                     ? AppColors.darkTextSecondary
                     : AppColors.lightTextSecondary,
                 labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 13),
                 tabs: const [
                   Tab(icon: Icon(Icons.receipt_long_rounded, size: 18), text: 'Fee Challans & Collection'),
                   Tab(icon: Icon(Icons.account_balance_wallet_rounded, size: 18), text: 'Expense Ledger & Approvals'),

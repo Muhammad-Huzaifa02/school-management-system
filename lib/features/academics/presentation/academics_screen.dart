@@ -62,38 +62,29 @@ class _AcademicsScreenState extends ConsumerState<AcademicsScreen>
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Screen Header
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Academics, Attendance & Curriculum',
-                        style: TextStyle(
-                          fontSize: isMobile ? 18 : 22,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.3,
-                        ),
-                        overflow: TextOverflow.ellipsis,
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Academics, Attendance & Curriculum',
+                      style: TextStyle(
+                        fontSize: isMobile ? 18 : 22,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.3,
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Daily classroom attendance, schedules, homework & faculty substitutions',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: isDark
-                              ? AppColors.darkTextSecondary
-                              : AppColors.lightTextSecondary,
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                        maxLines: 2,
-                      ),
-                    ],
-                  ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
                 ),
                 Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     if (canPostHomework)
                       ElevatedButton.icon(
@@ -115,26 +106,33 @@ class _AcademicsScreenState extends ConsumerState<AcademicsScreen>
             ),
             const SizedBox(height: 20),
 
-            // Tab Bar
+            // Tab Bar with Sliding Pill Animation
             LiquidGlassContainer(
-              borderRadius: 14,
-              padding: const EdgeInsets.all(6),
+              borderRadius: 16,
+              padding: const EdgeInsets.all(4),
               child: TabBar(
                 controller: _tabController,
+                isScrollable: true,
+                tabAlignment: TabAlignment.start,
                 dividerColor: Colors.transparent,
                 indicatorSize: TabBarIndicatorSize.tab,
                 indicator: BoxDecoration(
-                  borderRadius: BorderRadius.circular(10),
-                  color: AppColors.primaryLight.withAlpha(isDark ? 60 : 35),
-                  border: Border.all(
-                    color: AppColors.primaryLight.withAlpha(100),
-                  ),
+                  borderRadius: BorderRadius.circular(12),
+                  color: AppColors.primary,
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.primary.withAlpha(90),
+                      blurRadius: 10,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
                 ),
-                labelColor: isDark ? Colors.white : AppColors.primary,
+                labelColor: Colors.white,
                 unselectedLabelColor: isDark
                     ? AppColors.darkTextSecondary
                     : AppColors.lightTextSecondary,
                 labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 13),
                 tabs: const [
                   Tab(
                     icon: Icon(Icons.how_to_reg_rounded, size: 18),

@@ -67,18 +67,6 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
                       ),
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Accession cataloging, QR circulation, borrowing & overdue fine ledger',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: isDark
-                            ? AppColors.darkTextSecondary
-                            : AppColors.lightTextSecondary,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                      maxLines: 2,
-                    ),
                   ],
                 ),
                 ElevatedButton.icon(
@@ -135,10 +123,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
             ),
             const SizedBox(height: 20),
 
-            // Tabs
+            // Tabs with Sliding Pill Animation
             LiquidGlassContainer(
-              borderRadius: 14,
-              padding: const EdgeInsets.all(6),
+              borderRadius: 16,
+              padding: const EdgeInsets.all(4),
               child: TabBar(
                 controller: _tabController,
                 isScrollable: true,
@@ -146,17 +134,22 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
                 dividerColor: Colors.transparent,
                 indicatorSize: TabBarIndicatorSize.tab,
                 indicator: BoxDecoration(
-                  borderRadius: BorderRadius.circular(10),
-                  color: AppColors.primaryLight.withAlpha(isDark ? 60 : 35),
-                  border: Border.all(
-                    color: AppColors.primaryLight.withAlpha(100),
-                  ),
+                  borderRadius: BorderRadius.circular(12),
+                  color: AppColors.primary,
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.primary.withAlpha(90),
+                      blurRadius: 10,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
                 ),
-                labelColor: isDark ? Colors.white : AppColors.primary,
+                labelColor: Colors.white,
                 unselectedLabelColor: isDark
                     ? AppColors.darkTextSecondary
                     : AppColors.lightTextSecondary,
                 labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 13),
                 tabs: [
                   Tab(icon: const Icon(Icons.menu_book_rounded, size: 18), text: 'Catalog & Holdings (${libState.books.length})'),
                   Tab(icon: const Icon(Icons.swap_horiz_rounded, size: 18), text: 'Active Circulation & Returns (${libState.circulations.length})'),
