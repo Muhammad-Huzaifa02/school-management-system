@@ -50,54 +50,107 @@ class _PortalShellState extends ConsumerState<PortalShell> {
   }
 
   List<NavItem> _getNavItemsForRole(UserRole? role) {
-    return [
+    final allItems = [
       const NavItem(
         label: 'Dashboard',
         icon: Icons.dashboard_rounded,
         route: '/dashboard',
+        permittedRoles: null, // Always available for all roles
       ),
       const NavItem(
         label: 'Admissions & Students',
         icon: Icons.people_alt_rounded,
         route: '/students',
+        permittedRoles: [
+          UserRole.owner,
+          UserRole.principal,
+          UserRole.vicePrincipal,
+          UserRole.admissionsOfficer,
+        ],
       ),
       const NavItem(
         label: 'Academics & Attendance',
         icon: Icons.menu_book_rounded,
         route: '/academics',
+        permittedRoles: [
+          UserRole.owner,
+          UserRole.principal,
+          UserRole.vicePrincipal,
+          UserRole.teacher,
+          UserRole.examinationController,
+        ],
       ),
       const NavItem(
         label: 'Examinations & Marks',
         icon: Icons.assessment_rounded,
         route: '/examinations',
+        permittedRoles: [
+          UserRole.owner,
+          UserRole.principal,
+          UserRole.vicePrincipal,
+          UserRole.teacher,
+          UserRole.examinationController,
+        ],
       ),
       const NavItem(
         label: 'Fees & Accounts',
         icon: Icons.account_balance_wallet_rounded,
         route: '/finance',
+        permittedRoles: [
+          UserRole.owner,
+          UserRole.principal,
+          UserRole.accountant,
+        ],
       ),
       const NavItem(
         label: 'Staff & Payroll',
         icon: Icons.badge_rounded,
         route: '/staff',
+        permittedRoles: [
+          UserRole.owner,
+          UserRole.principal,
+          UserRole.vicePrincipal,
+          UserRole.accountant,
+        ],
       ),
       const NavItem(
         label: 'Library Management',
         icon: Icons.local_library_rounded,
         route: '/library',
+        permittedRoles: [
+          UserRole.owner,
+          UserRole.principal,
+          UserRole.librarian,
+          UserRole.teacher,
+        ],
       ),
       const NavItem(
         label: 'Transport & Fleet',
         icon: Icons.directions_bus_rounded,
         route: '/transport',
+        permittedRoles: [
+          UserRole.owner,
+          UserRole.principal,
+          UserRole.transportManager,
+        ],
       ),
-
       const NavItem(
         label: 'System & Audit Logs',
         icon: Icons.admin_panel_settings_rounded,
         route: '/audit',
+        permittedRoles: [
+          UserRole.owner,
+          UserRole.principal,
+        ],
       ),
     ];
+
+    if (role == null) return [allItems.first];
+
+    return allItems.where((item) {
+      if (item.permittedRoles == null) return true;
+      return item.permittedRoles!.contains(role);
+    }).toList();
   }
 
   @override
