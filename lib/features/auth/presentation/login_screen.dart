@@ -5,7 +5,6 @@ import '../../../core/settings/app_settings_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/liquid_glass.dart';
 import '../../../core/widgets/swiss_science_school_logo.dart';
-import '../domain/user_model.dart';
 import 'auth_provider.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -226,53 +225,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 )
                               : const Text('Sign In to Portal'),
                         ),
-                        const SizedBox(height: 24),
 
-                        // Quick Role Preview Selector
-                        Row(
-                          children: [
-                            const Expanded(child: Divider()),
-                            Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 8),
-                              child: Text(
-                                'QUICK ROLE DEMO ACCOUNTS',
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 0.5,
-                                  color: isDark
-                                      ? AppColors.darkTextSecondary
-                                      : AppColors.lightTextSecondary,
-                                ),
-                              ),
-                            ),
-                            const Expanded(child: Divider()),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
 
-                        Wrap(
-                          spacing: 6,
-                          runSpacing: 6,
-                          alignment: WrapAlignment.center,
-                          children: UserModel.demoAccounts.map((account) {
-                            return InkWell(
-                              onTap: () {
-                                _identifierController.text = account.email;
-                                ref
-                                    .read(authProvider.notifier)
-                                    .loginAsRole(account.role);
-                              },
-                              borderRadius: BorderRadius.circular(20),
-                              child: LiquidGlassBadge(
-                                label: account.role.displayName,
-                                color: account.role.color,
-                                icon: account.role.icon,
-                              ),
-                            );
-                          }).toList(),
-                        ),
                       ],
                     ),
                   ),
