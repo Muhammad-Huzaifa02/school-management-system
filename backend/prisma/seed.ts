@@ -1,5 +1,5 @@
 import { PrismaClient, UserRole, AdmissionStage, StudentStatus, AttendanceStatus, ChallanStatus, PaymentMethod } from '@prisma/client';
-import { hashPassword } from '../src/common/security/argon2.util';
+import { hashPassword } from '../src/common/security/password.util';
 import { validateSchemaName } from '../src/modules/tenancy/tenant-context';
 import { buildSchemaDatabaseUrl } from '../src/modules/tenancy/tenant-prisma.service';
 import * as fs from 'fs';
@@ -248,7 +248,7 @@ async function seedTenantData(profile: TenantSeedProfile, databaseUrl: string) {
             grNumber: s.gr,
             rollNumber: s.gr.slice(-2),
             fullName: s.name,
-            gender: s.gender,
+            gender: (s.gender.toUpperCase() === 'MALE' ? 'MALE' : 'FEMALE') as any,
             dateOfBirth: new Date('2011-05-15'),
             guardianName: `Parent of ${s.name}`,
             guardianCnic: '35202-1234567-1',

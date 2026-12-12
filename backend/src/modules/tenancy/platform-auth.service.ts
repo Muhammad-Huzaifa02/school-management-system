@@ -19,7 +19,8 @@ export class PlatformAuthService {
   ) {}
 
   async login(dto: LoginDto, meta: SessionMeta = {}) {
-    const email = dto.email.toLowerCase().trim();
+    const inputId = dto.identifier || (dto as any).email || '';
+    const email = inputId.toLowerCase().trim();
     const user = await this.tenantPrisma.platformClient.platformUser.findUnique({
       where: { email },
     });
