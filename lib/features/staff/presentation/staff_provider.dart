@@ -62,6 +62,10 @@ class StaffNotifier extends StateNotifier<StaffState> {
     state = state.copyWith(searchQuery: q);
   }
 
+  void addStaff(StaffModel staff) {
+    state = state.copyWith(staffList: [staff, ...state.staffList]);
+  }
+
   void submitLeaveApplication(LeaveApplicationModel application) {
     state = state.copyWith(leaves: [application, ...state.leaves]);
   }

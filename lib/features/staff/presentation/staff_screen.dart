@@ -10,6 +10,7 @@ import '../domain/leave_application_model.dart';
 import 'staff_provider.dart';
 import 'payslip_dialog.dart';
 import 'apply_leave_dialog.dart';
+import 'add_user_account_dialog.dart';
 
 class StaffScreen extends ConsumerStatefulWidget {
   const StaffScreen({super.key});
@@ -75,10 +76,24 @@ class _StaffScreenState extends ConsumerState<StaffScreen>
                     ),
                   ],
                 ),
-                ElevatedButton.icon(
-                  onPressed: () => ApplyLeaveDialog.show(context),
-                  icon: const Icon(Icons.event_busy_rounded, size: 16),
-                  label: const Text('Apply for Leave'),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    ElevatedButton.icon(
+                      onPressed: () => AddUserAccountDialog.show(context),
+                      icon: const Icon(Icons.person_add_alt_1_rounded, size: 16),
+                      label: const Text('Add User Account'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                      ),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: () => ApplyLeaveDialog.show(context),
+                      icon: const Icon(Icons.event_busy_rounded, size: 16),
+                      label: const Text('Apply for Leave'),
+                    ),
+                  ],
                 ),
               ],
             ),
