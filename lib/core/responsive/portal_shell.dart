@@ -186,7 +186,7 @@ class _PortalShellState extends ConsumerState<PortalShell> {
                 child: Row(
                   children: [
                     // Desktop / Tablet Glass Sidebar
-                    if (isDesktop) _buildDesktopSidebar(navItems, isDark),
+                    if (isDesktop) _buildDesktopSidebar(context, user, themeMode, navItems, isDark),
 
                     // Active Screen View
                     Expanded(
@@ -364,7 +364,13 @@ class _PortalShellState extends ConsumerState<PortalShell> {
     );
   }
 
-  Widget _buildDesktopSidebar(List<NavItem> navItems, bool isDark) {
+  Widget _buildDesktopSidebar(
+    BuildContext context,
+    dynamic user,
+    ThemeMode themeMode,
+    List<NavItem> navItems,
+    bool isDark,
+  ) {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 250),
       curve: Curves.easeInOutCubic,
@@ -401,6 +407,9 @@ class _PortalShellState extends ConsumerState<PortalShell> {
                 },
               ),
             ),
+            const SizedBox(height: 8),
+            // Profile Avatar Tile at the end of the sidebar
+            _buildSidebarProfileTile(context, user, themeMode, isDark),
           ],
         ),
       ),
@@ -456,9 +465,167 @@ class _PortalShellState extends ConsumerState<PortalShell> {
                 },
               ),
             ),
+            const SizedBox(height: 8),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              child: _buildSidebarProfileTile(context, ref.read(authProvider).user, ref.read(themeModeProvider), isDark),
+            ),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildSidebarProfileTile(
+    BuildContext context,
+    dynamic user,
+    ThemeMode themeMode,
+    bool isDark,
+  ) {
+    if (user == null) return const SizedBox.shrink();
+
+    return PopupMenuButton<String>(
+      offset: const Offset(0, -180),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: EdgeInsets.symmetric(
+          horizontal: _isSidebarCollapsed ? 8 : 10,
+          vertical: 8,
+        ),
+        decoration: BoxDecoration(
+          color: user.role.color.withAlpha(isDark ? 30 : 18),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: user.role.color.withAlpha(70),
+            width: 1,
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: _isSidebarCollapsed
+              ? MainAxisAlignment.center
+              : MainAxisAlignment.start,
+          children: [
+            CircleAvatar(
+              radius: 15,
+              backgroundColor: user.role.color.withAlpha(50),
+              child: Text(
+                user.name.substring(0, 1),
+                style: TextStyle(
+                  color: user.role.color,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 13,
+                ),
+              ),
+            ),
+            if (!_isSidebarCollapsed) ...[
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      user.name,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                      maxLines: 1,
+                    ),
+                    Text(
+                      user.role.displayName,
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: user.role.color,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                      maxLines: 1,
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.unfold_more_rounded,
+                size: 16,
+                color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
+              ),
+            ],
+          ],
+        ),
+      ),
+      itemBuilder: (ctx) => [
+        PopupMenuItem(
+          enabled: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                user.name,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              Text(
+                user.email,
+                style: const TextStyle(fontSize: 12, color: Colors.grey),
+              ),
+              const Divider(),
+            ],
+          ),
+        ),
+        PopupMenuItem(
+          value: 'change_password',
+          child: const Row(
+            children: [
+              Icon(Icons.lock_reset_rounded, size: 18, color: AppColors.primaryLight),
+              SizedBox(width: 10),
+              Text('Change Password', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+            ],
+          ),
+        ),
+        PopupMenuItem(
+          value: 'toggle_theme',
+          child: Row(
+            children: [
+              Icon(
+                themeMode == ThemeMode.dark
+                    ? Icons.light_mode_rounded
+                    : Icons.dark_mode_rounded,
+                size: 18,
+                color: AppColors.primaryLight,
+              ),
+              const SizedBox(width: 10),
+              Text(
+                themeMode == ThemeMode.dark ? 'Switch to Light Mode' : 'Switch to Dark Mode',
+                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+              ),
+            ],
+          ),
+        ),
+        const PopupMenuDivider(),
+        PopupMenuItem(
+          value: 'logout',
+          child: const Row(
+            children: [
+              Icon(Icons.logout_rounded, size: 18, color: AppColors.error),
+              SizedBox(width: 10),
+              Text('Sign Out', style: TextStyle(color: AppColors.error, fontWeight: FontWeight.w600)),
+            ],
+          ),
+        ),
+      ],
+      onSelected: (val) {
+        if (val == 'change_password') {
+          ChangePasswordDialog.show(context);
+        } else if (val == 'toggle_theme') {
+          ref.read(themeModeProvider.notifier).toggleTheme();
+        } else if (val == 'logout') {
+          ref.read(authProvider.notifier).logout();
+        }
+      },
     );
   }
 }
