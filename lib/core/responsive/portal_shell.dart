@@ -5,6 +5,7 @@ import '../theme/app_colors.dart';
 import '../theme/liquid_glass.dart';
 import '../../features/auth/domain/user_role.dart';
 import '../../features/auth/presentation/auth_provider.dart';
+import '../../features/auth/presentation/change_password_dialog.dart';
 import '../../features/notifications/presentation/notifications_dialog.dart';
 import '../widgets/swiss_science_school_logo.dart';
 import 'responsive_layout.dart';
@@ -307,6 +308,16 @@ class _PortalShellState extends ConsumerState<PortalShell> {
                   ),
                 ),
                 PopupMenuItem(
+                  value: 'change_password',
+                  child: const Row(
+                    children: [
+                      Icon(Icons.lock_reset_rounded, size: 18, color: AppColors.primaryLight),
+                      SizedBox(width: 10),
+                      Text('Change Password', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+                    ],
+                  ),
+                ),
+                PopupMenuItem(
                   value: 'toggle_theme',
                   child: Row(
                     children: [
@@ -338,7 +349,9 @@ class _PortalShellState extends ConsumerState<PortalShell> {
                 ),
               ],
               onSelected: (val) {
-                if (val == 'toggle_theme') {
+                if (val == 'change_password') {
+                  ChangePasswordDialog.show(context);
+                } else if (val == 'toggle_theme') {
                   ref.read(themeModeProvider.notifier).toggleTheme();
                 } else if (val == 'logout') {
                   ref.read(authProvider.notifier).logout();
