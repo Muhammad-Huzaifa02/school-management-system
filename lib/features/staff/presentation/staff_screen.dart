@@ -99,48 +99,6 @@ class _StaffScreenState extends ConsumerState<StaffScreen>
             ),
             const SizedBox(height: 20),
 
-            // Metrics Bar
-            Row(
-              children: [
-                Expanded(
-                  child: _buildMetricTile(
-                    'Active Faculty',
-                    '${staffState.staffList.length} Teachers',
-                    Icons.groups_rounded,
-                    AppColors.primaryLight,
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: _buildMetricTile(
-                    'Monthly Payroll',
-                    'PKR ${staffState.totalMonthlyPayroll.toInt()}',
-                    Icons.account_balance_wallet_rounded,
-                    AppColors.secondary,
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: _buildMetricTile(
-                    'Staff on Leave',
-                    '${staffState.facultyOnLeaveCount} Faculty',
-                    Icons.event_busy_rounded,
-                    AppColors.warning,
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: _buildMetricTile(
-                    'Staff Presence Rate',
-                    '98.2%',
-                    Icons.how_to_reg_rounded,
-                    AppColors.success,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-
             // Tabs with Sliding Pill Animation
             LiquidGlassContainer(
               borderRadius: 16,
@@ -190,33 +148,6 @@ class _StaffScreenState extends ConsumerState<StaffScreen>
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildMetricTile(String title, String val, IconData icon, Color color) {
-    return LiquidGlassContainer(
-      borderRadius: 16,
-      padding: const EdgeInsets.all(16),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: color.withAlpha(20),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(icon, color: color, size: 22),
-          ),
-          const SizedBox(width: 12),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(val, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
-              Text(title, style: const TextStyle(fontSize: 11, color: Colors.grey)),
-            ],
-          ),
-        ],
       ),
     );
   }

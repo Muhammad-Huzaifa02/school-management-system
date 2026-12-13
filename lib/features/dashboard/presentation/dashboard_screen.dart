@@ -39,12 +39,6 @@ class DashboardScreen extends ConsumerWidget {
           AIAssistantDashboardCard(user: user, isDark: isDark),
           SizedBox(height: isMobile ? 16 : 24),
 
-          // Role-Specific Metrics Grid (Hidden on Mobile viewports per user request)
-          if (!isMobile) ...[
-            _buildMetricsSection(context, user, isDark),
-            const SizedBox(height: 24),
-          ],
-
           // Quick Actions
           _buildQuickActionShortcuts(context, user, isDark),
         ],
@@ -105,81 +99,6 @@ class DashboardScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildMetricsSection(
-      BuildContext context, UserModel user, bool isDark) {
-    final metrics = _getMetricsForRole(user.role);
-
-    return LayoutBuilder(builder: (context, constraints) {
-      final crossAxisCount = constraints.maxWidth > 1000
-          ? 4
-          : (constraints.maxWidth > 650 ? 2 : 1);
-
-      return GridView.builder(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        itemCount: metrics.length,
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: crossAxisCount,
-          crossAxisSpacing: 12,
-          mainAxisSpacing: 12,
-          mainAxisExtent: 78,
-        ),
-        itemBuilder: (context, index) {
-          final m = metrics[index];
-          return LiquidGlassContainer(
-            borderRadius: 14,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: m.color.withAlpha(25),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(m.icon, color: m.color, size: 20),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          m.value,
-                          style: const TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 1),
-                      Text(
-                        m.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w500,
-                          color: isDark
-                              ? AppColors.darkTextSecondary
-                              : AppColors.lightTextSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          );
-        },
-      );
-    });
-  }
-
   Widget _buildQuickActionShortcuts(
       BuildContext context, UserModel user, bool isDark) {
     final actions = _getActionsForRole(user.role);
@@ -213,15 +132,6 @@ class DashboardScreen extends ConsumerWidget {
         ],
       ),
     );
-  }
-
-  List<_MetricItem> _getMetricsForRole(UserRole role) {
-    return [
-      const _MetricItem('1,420', 'Total Students', Icons.groups_rounded, AppColors.primaryLight),
-      const _MetricItem('94.8%', 'Today\'s Attendance', Icons.how_to_reg_rounded, AppColors.success),
-      const _MetricItem('PKR 4.85M', 'Fee Realization', Icons.account_balance_wallet_rounded, AppColors.accountantBadge),
-      const _MetricItem('98.2%', 'Staff Presence', Icons.badge_rounded, AppColors.secondary),
-    ];
   }
 
   List<_ActionItem> _getActionsForRole(UserRole role) {
@@ -284,15 +194,6 @@ class DashboardScreen extends ConsumerWidget {
         ];
     }
   }
-}
-
-class _MetricItem {
-  final String value;
-  final String title;
-  final IconData icon;
-  final Color color;
-
-  const _MetricItem(this.value, this.title, this.icon, this.color);
 }
 
 class _ActionItem {

@@ -92,10 +92,6 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen>
             ),
             const SizedBox(height: 20),
 
-            // Top Financial Metrics Grid
-            _buildFinancialOverview(context, financeState, isDark),
-            const SizedBox(height: 20),
-
             // Tabs with Sliding Pill Animation
             LiquidGlassContainer(
               borderRadius: 16,
@@ -145,84 +141,6 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen>
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildFinancialOverview(
-    BuildContext context,
-    FinanceState state,
-    bool isDark,
-  ) {
-    return Row(
-      children: [
-        Expanded(
-          child: _buildStatTile(
-            'Total Collections',
-            'PKR ${state.totalCollected.toInt()}',
-            Icons.account_balance_rounded,
-            AppColors.success,
-          ),
-        ),
-        const SizedBox(width: 14),
-        Expanded(
-          child: _buildStatTile(
-            'Outstanding Dues',
-            'PKR ${state.totalOutstanding.toInt()}',
-            Icons.pending_actions_rounded,
-            AppColors.warning,
-          ),
-        ),
-        const SizedBox(width: 14),
-        Expanded(
-          child: _buildStatTile(
-            'Approved Expenses',
-            'PKR ${state.totalExpenses.toInt()}',
-            Icons.receipt_rounded,
-            AppColors.error,
-          ),
-        ),
-        const SizedBox(width: 14),
-        Expanded(
-          child: _buildStatTile(
-            'Net Cash Flow',
-            'PKR ${state.netCashFlow.toInt()}',
-            Icons.trending_up_rounded,
-            AppColors.primaryLight,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildStatTile(
-    String label,
-    String val,
-    IconData icon,
-    Color color,
-  ) {
-    return LiquidGlassContainer(
-      borderRadius: 16,
-      padding: const EdgeInsets.all(16),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: color.withAlpha(20),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(icon, color: color, size: 22),
-          ),
-          const SizedBox(width: 12),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(val, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
-              Text(label, style: const TextStyle(fontSize: 11, color: Colors.grey)),
-            ],
-          ),
-        ],
       ),
     );
   }

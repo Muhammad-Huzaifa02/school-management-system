@@ -81,48 +81,6 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
             ),
             const SizedBox(height: 20),
 
-            // Metrics Bar
-            Row(
-              children: [
-                Expanded(
-                  child: _buildMetricTile(
-                    'Total Volumes',
-                    '${libState.totalVolumes} Books',
-                    Icons.local_library_rounded,
-                    AppColors.librarianBadge,
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: _buildMetricTile(
-                    'In Circulation',
-                    '${libState.activeIssuedCount} Books',
-                    Icons.import_contacts_rounded,
-                    AppColors.primaryLight,
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: _buildMetricTile(
-                    'Overdue Returns',
-                    '${libState.overdueCount} Alerts',
-                    Icons.warning_amber_rounded,
-                    AppColors.error,
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: _buildMetricTile(
-                    'Daily Borrowing Rate',
-                    '94.2%',
-                    Icons.trending_up_rounded,
-                    AppColors.success,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-
             // Tabs with Sliding Pill Animation
             LiquidGlassContainer(
               borderRadius: 16,
@@ -170,33 +128,6 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildMetricTile(String title, String val, IconData icon, Color color) {
-    return LiquidGlassContainer(
-      borderRadius: 16,
-      padding: const EdgeInsets.all(16),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: color.withAlpha(20),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(icon, color: color, size: 22),
-          ),
-          const SizedBox(width: 12),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(val, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
-              Text(title, style: const TextStyle(fontSize: 11, color: Colors.grey)),
-            ],
-          ),
-        ],
       ),
     );
   }

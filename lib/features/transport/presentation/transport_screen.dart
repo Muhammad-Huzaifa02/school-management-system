@@ -81,55 +81,6 @@ class _TransportScreenState extends ConsumerState<TransportScreen>
             ),
             const SizedBox(height: 20),
 
-            // Metrics Bar
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  SizedBox(
-                    width: 195,
-                    child: _buildMetricTile(
-                      'Fleet Capacity',
-                      '${transState.totalFleetCapacity} Seats',
-                      Icons.directions_bus_rounded,
-                      AppColors.transportBadge,
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  SizedBox(
-                    width: 195,
-                    child: _buildMetricTile(
-                      'Active Commuters',
-                      '${transState.totalOccupiedSeats} Students',
-                      Icons.groups_rounded,
-                      AppColors.primaryLight,
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  SizedBox(
-                    width: 195,
-                    child: _buildMetricTile(
-                      'Fleet Utilization',
-                      '${transState.fleetUtilizationRate.toStringAsFixed(1)}%',
-                      Icons.pie_chart_rounded,
-                      AppColors.success,
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  SizedBox(
-                    width: 195,
-                    child: _buildMetricTile(
-                      'Available Seats',
-                      '${transState.totalAvailableSeats} Vacant',
-                      Icons.event_seat_rounded,
-                      AppColors.secondary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
-
             // Tabs with Sliding Pill Animation
             LiquidGlassContainer(
               borderRadius: 16,
@@ -179,45 +130,6 @@ class _TransportScreenState extends ConsumerState<TransportScreen>
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildMetricTile(String title, String val, IconData icon, Color color) {
-    return LiquidGlassContainer(
-      borderRadius: 16,
-      padding: const EdgeInsets.all(16),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: color.withAlpha(20),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(icon, color: color, size: 22),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(val, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
-                ),
-                Text(
-                  title,
-                  style: const TextStyle(fontSize: 11, color: Colors.grey),
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 1,
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }
