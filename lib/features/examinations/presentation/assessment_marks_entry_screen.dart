@@ -56,25 +56,33 @@ class _AssessmentMarksEntryScreenState
     super.dispose();
   }
 
-  Future<void> _saveAndLockMarks() async {
+  Future<void> _saveMarks() async {
     setState(() => _isSaving = true);
-    await Future.delayed(const Duration(milliseconds: 400));
+    await Future.delayed(const Duration(milliseconds: 300));
 
     if (mounted) {
       setState(() {
         _isSaving = false;
-        _isLocked = true;
       });
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-              'Marks for "${widget.assessment.title}" saved and LOCKED successfully!'),
+              'Marks for "${widget.assessment.title}" saved successfully!'),
           backgroundColor: AppColors.success,
-          duration: const Duration(seconds: 4),
+          duration: const Duration(seconds: 3),
         ),
       );
     }
+  }
+
+  void _shareAssessmentSheet() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Sharing assessment sheet for "${widget.assessment.title}"...'),
+        backgroundColor: AppColors.primary,
+      ),
+    );
   }
 
   @override
@@ -102,6 +110,14 @@ class _AssessmentMarksEntryScreenState
         title: Text('${widget.assessment.title} — ${widget.assessment.subject} (${widget.assessment.grade}-${widget.assessment.section})'),
         elevation: 0,
         backgroundColor: Colors.transparent,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.share_rounded),
+            tooltip: 'Share Assessment Sheet',
+            onPressed: _shareAssessmentSheet,
+          ),
+          const SizedBox(width: 8),
+        ],
       ),
       body: SingleChildScrollView(
         padding: EdgeInsets.all(isMobile ? 12 : 20),
@@ -296,10 +312,10 @@ class _AssessmentMarksEntryScreenState
             ),
             const SizedBox(height: 24),
 
-            // Save & Lock Assessment Marks Button
+            // Save Assessment Marks Button
             if (!_isLocked)
               ElevatedButton.icon(
-                onPressed: _isSaving ? null : _saveAndLockMarks,
+                onPressed: _isSaving ? null : _saveMarks,
                 icon: _isSaving
                     ? const SizedBox(
                         width: 18,
@@ -307,8 +323,8 @@ class _AssessmentMarksEntryScreenState
                         child: CircularProgressIndicator(
                             strokeWidth: 2, color: Colors.white),
                       )
-                    : const Icon(Icons.lock_rounded, size: 18),
-                label: Text(_isSaving ? 'Saving Marks...' : 'Save & Lock Assessment Marks'),
+                    : const Icon(Icons.save_rounded, size: 18),
+                label: Text(_isSaving ? 'Saving Marks...' : 'Save Assessment Marks'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   padding: const EdgeInsets.symmetric(vertical: 14),

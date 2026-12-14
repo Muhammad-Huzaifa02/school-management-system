@@ -81,6 +81,42 @@ class _ClassGradesScreenState extends ConsumerState<ClassGradesScreen> {
     });
   }
 
+  void _toggleLock(int index) {
+    setState(() {
+      final current = _assessments[index];
+      _assessments[index] = AssessmentItem(
+        id: current.id,
+        title: current.title,
+        type: current.type,
+        grade: current.grade,
+        section: current.section,
+        subject: current.subject,
+        totalMarks: current.totalMarks,
+        date: current.date,
+        isLocked: !current.isLocked,
+      );
+    });
+
+    final isNowLocked = _assessments[index].isLocked;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(isNowLocked
+            ? 'Assessment "${_assessments[index].title}" has been LOCKED!'
+            : 'Assessment "${_assessments[index].title}" is now UNLOCKED for edits.'),
+        backgroundColor: isNowLocked ? AppColors.error : AppColors.success,
+      ),
+    );
+  }
+
+  void _shareAssessmentSheet(AssessmentItem item) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Sharing assessment sheet for "${item.title}" (${item.grade}-${item.section})...'),
+        backgroundColor: AppColors.primary,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isMobile = ResponsiveLayout.isMobile(context);
@@ -233,6 +269,23 @@ class _ClassGradesScreenState extends ConsumerState<ClassGradesScreen> {
                           ],
                         ),
                       ),
+                      // Lock Option (Orange Highlight)
+                      IconButton(
+                        icon: Icon(
+                          asm.isLocked ? Icons.lock_rounded : Icons.lock_open_rounded,
+                          size: 18,
+                          color: asm.isLocked ? AppColors.error : AppColors.warning,
+                        ),
+                        tooltip: asm.isLocked ? 'Assessment Locked' : 'Lock Assessment',
+                        onPressed: () => _toggleLock(index),
+                      ),
+                      // Share Option (Red Highlight)
+                      IconButton(
+                        icon: const Icon(Icons.share_rounded, size: 18, color: AppColors.primaryLight),
+                        tooltip: 'Share Assessment Sheet',
+                        onPressed: () => _shareAssessmentSheet(asm),
+                      ),
+                      const SizedBox(width: 4),
                       const Icon(Icons.arrow_forward_ios_rounded,
                           size: 14, color: AppColors.primaryLight),
                     ],
