@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/liquid_glass.dart';
 import '../../academics/presentation/academics_provider.dart';
+import '../../academics/presentation/class_hub_screen.dart';
 import '../../auth/domain/user_model.dart';
 import '../../examinations/presentation/marks_entry_dialog.dart';
+import '../../staff/presentation/apply_leave_dialog.dart';
 import '../../students/presentation/students_provider.dart';
 
 /// Redesigned Teacher Portal Dashboard Component.
@@ -126,35 +128,53 @@ class TeacherDashboardSection extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Section Title: Today's Lecture Schedule
-        Row(
+        // Section Title & Apply for Leave Header
+        Wrap(
+          spacing: 10,
+          runSpacing: 8,
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            const Icon(Icons.schedule_rounded,
-                size: 20, color: AppColors.primaryLight),
-            const SizedBox(width: 8),
-            const Text(
-              'Today\'s Class & Lecture Schedule',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.2,
-              ),
-            ),
-            const Spacer(),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: AppColors.primaryLight.withAlpha(20),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.primaryLight.withAlpha(50)),
-              ),
-              child: Text(
-                '${todayLectures.length} Lectures Scheduled',
-                style: const TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.primaryLight,
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.schedule_rounded,
+                    size: 20, color: AppColors.primaryLight),
+                const SizedBox(width: 8),
+                const Text(
+                  'Today\'s Class & Lecture Schedule',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.2,
+                  ),
                 ),
+                const SizedBox(width: 10),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryLight.withAlpha(20),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppColors.primaryLight.withAlpha(50)),
+                  ),
+                  child: Text(
+                    '${todayLectures.length} Scheduled',
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.primaryLight,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            ElevatedButton.icon(
+              onPressed: () => ApplyLeaveDialog.show(context),
+              icon: const Icon(Icons.event_busy_rounded, size: 16),
+              label: const Text('Apply for Faculty Leave'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               ),
             ),
           ],
@@ -328,12 +348,11 @@ class TeacherDashboardSection extends ConsumerWidget {
                 borderRadius: 16,
                 padding: const EdgeInsets.all(14),
                 accentColor: AppColors.primaryLight,
-                onTap: () => _showClassActionOptions(
+                onTap: () => ClassHubScreen.navigateTo(
                   context,
-                  ref,
-                  cls['grade'] as String,
-                  cls['section'] as String,
-                  cls['subject'] as String,
+                  grade: cls['grade'] as String,
+                  section: cls['section'] as String,
+                  subject: cls['subject'] as String,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

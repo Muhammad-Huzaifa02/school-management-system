@@ -77,7 +77,6 @@ class _PortalShellState extends ConsumerState<PortalShell> {
           UserRole.owner,
           UserRole.principal,
           UserRole.vicePrincipal,
-          UserRole.teacher,
           UserRole.examinationController,
         ],
       ),
@@ -89,7 +88,6 @@ class _PortalShellState extends ConsumerState<PortalShell> {
           UserRole.owner,
           UserRole.principal,
           UserRole.vicePrincipal,
-          UserRole.teacher,
           UserRole.examinationController,
         ],
       ),
@@ -122,7 +120,6 @@ class _PortalShellState extends ConsumerState<PortalShell> {
           UserRole.owner,
           UserRole.principal,
           UserRole.librarian,
-          UserRole.teacher,
         ],
       ),
       const NavItem(

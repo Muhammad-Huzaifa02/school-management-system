@@ -46,8 +46,9 @@ class DashboardScreen extends ConsumerWidget {
             const SizedBox(height: 24),
           ],
 
-          // Quick Actions
-          _buildQuickActionShortcuts(context, user, isDark),
+          // Quick Actions (Hidden for Teacher role per user request)
+          if (user.role != UserRole.teacher)
+            _buildQuickActionShortcuts(context, user, isDark),
         ],
       ),
     );
