@@ -342,22 +342,21 @@ class _ClassAttendanceRosterScreenState
             ),
             const SizedBox(height: 24),
 
-            // Save & Lock Attendance Button
+            // Save Attendance Button (Active during lecture window)
             if (!_isSessionLocked)
               ElevatedButton.icon(
                 onPressed: () {
-                  setState(() => _isSessionLocked = true);
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(
-                          'Attendance saved and LOCKED for ${widget.subject} (${widget.grade}-${widget.section})! Session is now permanently locked.'),
+                          'Attendance for ${widget.subject} (${widget.grade}-${widget.section}) saved successfully! You can update attendance anytime during your active lecture window.'),
                       backgroundColor: AppColors.success,
-                      duration: const Duration(seconds: 4),
+                      duration: const Duration(seconds: 3),
                     ),
                   );
                 },
-                icon: const Icon(Icons.lock_rounded, size: 18),
-                label: const Text('Save & Lock Attendance'),
+                icon: const Icon(Icons.save_rounded, size: 18),
+                label: const Text('Save Attendance'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   padding: const EdgeInsets.symmetric(vertical: 14),
