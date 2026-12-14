@@ -2,12 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/liquid_glass.dart';
-import '../../academics/presentation/academics_provider.dart';
 import '../../academics/presentation/class_hub_screen.dart';
 import '../../auth/domain/user_model.dart';
-import '../../examinations/presentation/marks_entry_dialog.dart';
 import '../../staff/presentation/apply_leave_dialog.dart';
-import '../../students/presentation/students_provider.dart';
 
 /// Redesigned Teacher Portal Dashboard Component.
 /// Displays today's lecture schedule with time, venue & subject, and assigned term class cards with 1-tap attendance & marks entry.
@@ -20,105 +17,6 @@ class TeacherDashboardSection extends ConsumerWidget {
     required this.user,
     required this.isDark,
   });
-
-  void _showClassActionOptions(
-    BuildContext context,
-    WidgetRef ref,
-    String grade,
-    String section,
-    String subject,
-  ) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (context) {
-        return LiquidGlassContainer(
-          borderRadius: 24,
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary.withAlpha(25),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(Icons.school_rounded,
-                        color: AppColors.primary, size: 24),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '$subject — $grade-$section',
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        Text(
-                          'Select action for $grade Section $section',
-                          style: const TextStyle(
-                              fontSize: 12, color: Colors.grey),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
-
-              // Action 1: Mark Attendance
-              ElevatedButton.icon(
-                onPressed: () {
-                  Navigator.pop(context);
-                  ref.read(academicsProvider.notifier).initializeAttendanceSession(
-                        grade,
-                        section,
-                        user.name,
-                        ref.read(studentsProvider).students,
-                      );
-                  // Open Academics screen tab
-                },
-                icon: const Icon(Icons.check_circle_rounded, size: 20),
-                label: Text('Mark Attendance for $grade-$section'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.success,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                ),
-              ),
-              const SizedBox(height: 12),
-
-              // Action 2: Add / Enter Exam Marks
-              ElevatedButton.icon(
-                onPressed: () {
-                  Navigator.pop(context);
-                  MarksEntryDialog.show(
-                    context,
-                    grade: grade,
-                    section: section,
-                    subject: subject,
-                  );
-                },
-                icon: const Icon(Icons.edit_note_rounded, size: 20),
-                label: Text('Add / Enter Marks for $subject'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -191,12 +89,16 @@ class TeacherDashboardSection extends ConsumerWidget {
             final lec = todayLectures[index];
             final isNext = index == 0;
 
-            return LiquidGlassContainer(
+            return LiquidGlassCard(
               borderRadius: 16,
               padding: const EdgeInsets.all(14),
-              borderColor: isNext
-                  ? AppColors.primaryLight.withAlpha(120)
-                  : AppColors.lightGlassBorder,
+              accentColor: isNext ? AppColors.primaryLight : null,
+              onTap: () => ClassHubScreen.navigateTo(
+                context,
+                grade: lec['grade'] as String,
+                section: lec['section'] as String,
+                subject: lec['subject'] as String,
+              ),
               child: Row(
                 children: [
                   // Period Icon Box
@@ -289,19 +191,9 @@ class TeacherDashboardSection extends ConsumerWidget {
                     ),
                   ),
 
-                  // Quick Action Button
-                  IconButton(
-                    icon: const Icon(Icons.arrow_forward_ios_rounded,
-                        size: 14, color: AppColors.primaryLight),
-                    onPressed: () => _showClassActionOptions(
-                      context,
-                      ref,
-                      lec['grade'] as String,
-                      lec['section'] as String,
-                      lec['subject'] as String,
-                    ),
-                    tooltip: 'Open Class Actions',
-                  ),
+                  // Arrow Navigation Indicator
+                  const Icon(Icons.arrow_forward_ios_rounded,
+                      size: 14, color: AppColors.primaryLight),
                 ],
               ),
             );
