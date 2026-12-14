@@ -4,6 +4,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/liquid_glass.dart';
 import '../../../core/responsive/responsive_layout.dart';
 import 'ai_assistant_dashboard_card.dart';
+import 'teacher_dashboard_section.dart';
 import '../../auth/domain/user_model.dart';
 import '../../auth/domain/user_role.dart';
 import '../../auth/presentation/auth_provider.dart';
@@ -38,6 +39,12 @@ class DashboardScreen extends ConsumerWidget {
           // AI Assistant Card (ChatGPT-Style Modern Card displayed on every user dashboard)
           AIAssistantDashboardCard(user: user, isDark: isDark),
           SizedBox(height: isMobile ? 16 : 24),
+
+          // Dedicated Teacher's Portal Section (Today's Lecture Schedule & Assigned Class Cards)
+          if (user.role == UserRole.teacher) ...[
+            TeacherDashboardSection(user: user, isDark: isDark),
+            const SizedBox(height: 24),
+          ],
 
           // Quick Actions
           _buildQuickActionShortcuts(context, user, isDark),
