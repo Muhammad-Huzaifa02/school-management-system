@@ -8,7 +8,9 @@ import '../../students/presentation/students_provider.dart';
 import '../domain/attendance_model.dart';
 
 /// Screen 3: Student Attendance Marking Roster Screen.
-/// Displays enrolled students with Serial No, Registration No (GR #), Student Name, and the 3 options (P, A, L).
+/// Displays summary section (Total Enrolled, Total Present, Total Absent), then student list with
+/// Serial No (S.No), Registration No (GR #), Student Name, and 2 options: Present & Absent.
+/// Features live multiple-marking during lecture window and permanent locking after save.
 class ClassAttendanceRosterScreen extends ConsumerStatefulWidget {
   final String grade;
   final String section;
@@ -16,6 +18,7 @@ class ClassAttendanceRosterScreen extends ConsumerStatefulWidget {
   final String date;
   final String displayDate;
   final bool isToday;
+  final bool isLocked;
 
   const ClassAttendanceRosterScreen({
     super.key,
@@ -25,6 +28,7 @@ class ClassAttendanceRosterScreen extends ConsumerStatefulWidget {
     required this.date,
     required this.displayDate,
     required this.isToday,
+    this.isLocked = false,
   });
 
   static void navigateTo(
@@ -35,6 +39,7 @@ class ClassAttendanceRosterScreen extends ConsumerStatefulWidget {
     required String date,
     required String displayDate,
     required bool isToday,
+    bool isLocked = false,
   }) {
     Navigator.push(
       context,
@@ -46,6 +51,7 @@ class ClassAttendanceRosterScreen extends ConsumerStatefulWidget {
           date: date,
           displayDate: displayDate,
           isToday: isToday,
+          isLocked: isLocked,
         ),
       ),
     );
@@ -58,8 +64,15 @@ class ClassAttendanceRosterScreen extends ConsumerStatefulWidget {
 
 class _ClassAttendanceRosterScreenState
     extends ConsumerState<ClassAttendanceRosterScreen> {
-  // Track local attendance status for enrolled students (default: Present)
+  // Track attendance status for enrolled students (default: Present)
   final Map<String, AttendanceStatus> _localAttendance = {};
+  bool _isSessionLocked = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _isSessionLocked = widget.isLocked;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -79,13 +92,12 @@ class _ClassAttendanceRosterScreenState
       _localAttendance.putIfAbsent(s.id, () => AttendanceStatus.present);
     }
 
-    // Attendance summary counts
-    final pCount =
+    // Calculations for summary section
+    final totalEnrolled = studentList.length;
+    final totalPresent =
         _localAttendance.values.where((st) => st == AttendanceStatus.present).length;
-    final aCount =
+    final totalAbsent =
         _localAttendance.values.where((st) => st == AttendanceStatus.absent).length;
-    final lCount =
-        _localAttendance.values.where((st) => st == AttendanceStatus.late).length;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -99,7 +111,36 @@ class _ClassAttendanceRosterScreenState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Roster Header Banner with Counts
+            // Locked Banner Notification
+            if (_isSessionLocked) ...[
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                decoration: BoxDecoration(
+                  color: AppColors.error.withAlpha(20),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: AppColors.error.withAlpha(80)),
+                ),
+                child: const Row(
+                  children: [
+                    Icon(Icons.lock_rounded, color: AppColors.error, size: 20),
+                    SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'This attendance session is LOCKED. Lecture time window has expired or attendance has been saved & finalized.',
+                        style: TextStyle(
+                          color: AppColors.error,
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+            ],
+
+            // Section BEFORE Student List: Total Enrolled, Total Present, Total Absent Summary Cards
             LiquidGlassContainer(
               borderRadius: 20,
               padding: const EdgeInsets.all(18),
@@ -109,56 +150,72 @@ class _ClassAttendanceRosterScreenState
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Attendance Roster • ${widget.displayDate}',
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w900,
-                              ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Class Attendance Summary • ${widget.displayDate}',
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w900,
                             ),
-                            const SizedBox(height: 2),
-                            Text(
-                              '${widget.subject} (${widget.grade} Section ${widget.section}) • ${studentList.length} Enrolled Students',
-                              style: const TextStyle(
-                                  fontSize: 11.5, color: Colors.grey),
-                            ),
-                          ],
-                        ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${widget.subject} (${widget.grade} Section ${widget.section})',
+                            style: const TextStyle(
+                                fontSize: 11.5, color: Colors.grey),
+                          ),
+                        ],
                       ),
-                      ElevatedButton.icon(
-                        onPressed: () {
-                          setState(() {
-                            for (var s in studentList) {
-                              _localAttendance[s.id] = AttendanceStatus.present;
-                            }
-                          });
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('All enrolled students marked Present (P).'),
-                              backgroundColor: AppColors.success,
-                            ),
-                          );
-                        },
-                        icon: const Icon(Icons.done_all_rounded, size: 16),
-                        label: const Text('Mark All P'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.success,
+                      if (!_isSessionLocked)
+                        OutlinedButton.icon(
+                          onPressed: () {
+                            setState(() {
+                              for (var s in studentList) {
+                                _localAttendance[s.id] = AttendanceStatus.present;
+                              }
+                            });
+                          },
+                          icon: const Icon(Icons.done_all_rounded, size: 16),
+                          label: const Text('Mark All Present'),
                         ),
-                      ),
                     ],
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 14),
+
+                  // Summary Metric Cards (Enrolled, Present, Absent)
                   Row(
                     children: [
-                      _buildSummaryChip('P: $pCount', AppColors.success),
-                      const SizedBox(width: 8),
-                      _buildSummaryChip('A: $aCount', AppColors.error),
-                      const SizedBox(width: 8),
-                      _buildSummaryChip('L: $lCount', AppColors.warning),
+                      Expanded(
+                        child: _buildSummaryMetricCard(
+                          'Total Enrolled',
+                          '$totalEnrolled',
+                          Icons.groups_rounded,
+                          AppColors.primaryLight,
+                          isDark,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _buildSummaryMetricCard(
+                          'Total Present',
+                          '$totalPresent',
+                          Icons.check_circle_rounded,
+                          AppColors.success,
+                          isDark,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _buildSummaryMetricCard(
+                          'Total Absent',
+                          '$totalAbsent',
+                          Icons.cancel_rounded,
+                          AppColors.error,
+                          isDark,
+                        ),
+                      ),
                     ],
                   ),
                 ],
@@ -166,7 +223,16 @@ class _ClassAttendanceRosterScreenState
             ),
             const SizedBox(height: 20),
 
-            // Enrolled Students Roster Table / List
+            // Enrolled Students List (Serial No, Registration No, Student Name, 2 Options: Present & Absent)
+            const Text(
+              'Enrolled Student Roster',
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 10),
+
             ListView.separated(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
@@ -184,7 +250,7 @@ class _ClassAttendanceRosterScreenState
                       horizontal: 14, vertical: 10),
                   child: Row(
                     children: [
-                      // Serial No S.No
+                      // Serial No (S.No)
                       Container(
                         width: 28,
                         height: 28,
@@ -206,7 +272,7 @@ class _ClassAttendanceRosterScreenState
                       ),
                       const SizedBox(width: 10),
 
-                      // Registration No / GR No Badge
+                      // Registration No / GR #
                       Container(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 8, vertical: 4),
@@ -248,32 +314,24 @@ class _ClassAttendanceRosterScreenState
                       ),
                       const SizedBox(width: 8),
 
-                      // 3 Status Options: P (Present), A (Absent), L (Late)
+                      // 2 Attendance Options ONLY: Present & Absent
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          _buildStatusPillOption(
+                          _buildOptionButton(
                             student.id,
-                            'P',
+                            'Present',
                             AttendanceStatus.present,
                             currentStatus == AttendanceStatus.present,
                             AppColors.success,
                           ),
                           const SizedBox(width: 6),
-                          _buildStatusPillOption(
+                          _buildOptionButton(
                             student.id,
-                            'A',
+                            'Absent',
                             AttendanceStatus.absent,
                             currentStatus == AttendanceStatus.absent,
                             AppColors.error,
-                          ),
-                          const SizedBox(width: 6),
-                          _buildStatusPillOption(
-                            student.id,
-                            'L',
-                            AttendanceStatus.late,
-                            currentStatus == AttendanceStatus.late,
-                            AppColors.warning,
                           ),
                         ],
                       ),
@@ -284,32 +342,78 @@ class _ClassAttendanceRosterScreenState
             ),
             const SizedBox(height: 24),
 
-            // Save & Finalize Attendance Button
-            ElevatedButton.icon(
-              onPressed: () {
-                Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                        'Attendance for ${widget.subject} (${widget.displayDate}) saved and synchronized with database!'),
-                    backgroundColor: AppColors.success,
-                  ),
-                );
-              },
-              icon: const Icon(Icons.check_circle_rounded, size: 18),
-              label: const Text('Save & Finalize Attendance Roster'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                padding: const EdgeInsets.symmetric(vertical: 14),
+            // Save & Lock Attendance Button
+            if (!_isSessionLocked)
+              ElevatedButton.icon(
+                onPressed: () {
+                  setState(() => _isSessionLocked = true);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                          'Attendance saved and LOCKED for ${widget.subject} (${widget.grade}-${widget.section})! Session is now permanently locked.'),
+                      backgroundColor: AppColors.success,
+                      duration: const Duration(seconds: 4),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.lock_rounded, size: 18),
+                label: const Text('Save & Lock Attendance'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                ),
               ),
-            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildStatusPillOption(
+  Widget _buildSummaryMetricCard(
+    String label,
+    String value,
+    IconData icon,
+    Color color,
+    bool isDark,
+  ) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      decoration: BoxDecoration(
+        color: color.withAlpha(isDark ? 25 : 15),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color.withAlpha(60)),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, size: 18, color: color),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  value,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w900,
+                    color: color,
+                  ),
+                ),
+                Text(
+                  label,
+                  style: const TextStyle(fontSize: 10, color: Colors.grey),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildOptionButton(
     String studentId,
     String label,
     AttendanceStatus status,
@@ -317,16 +421,17 @@ class _ClassAttendanceRosterScreenState
     Color color,
   ) {
     return InkWell(
-      onTap: () {
-        setState(() {
-          _localAttendance[studentId] = status;
-        });
-      },
+      onTap: _isSessionLocked
+          ? null
+          : () {
+              setState(() {
+                _localAttendance[studentId] = status;
+              });
+            },
       borderRadius: BorderRadius.circular(8),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
-        width: 32,
-        height: 32,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
         decoration: BoxDecoration(
           color: isSelected ? color : color.withAlpha(20),
           borderRadius: BorderRadius.circular(8),
@@ -344,34 +449,13 @@ class _ClassAttendanceRosterScreenState
                 ]
               : [],
         ),
-        child: Center(
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w900,
-              color: isSelected ? Colors.white : color,
-            ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w900,
+            color: isSelected ? Colors.white : color,
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSummaryChip(String label, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withAlpha(20),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: color.withAlpha(60)),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          color: color,
-          fontSize: 11.5,
-          fontWeight: FontWeight.bold,
         ),
       ),
     );

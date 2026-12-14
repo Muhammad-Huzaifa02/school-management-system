@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/responsive/responsive_layout.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/liquid_glass.dart';
-import '../../examinations/presentation/marks_entry_dialog.dart';
+import '../../examinations/presentation/class_grades_screen.dart';
 import 'class_attendance_sessions_screen.dart';
 
 /// Screen 1: Class Hub Screen for Teachers.
@@ -166,7 +166,7 @@ class ClassHubScreen extends ConsumerWidget {
               borderRadius: 18,
               padding: const EdgeInsets.all(20),
               accentColor: AppColors.primary,
-              onTap: () => MarksEntryDialog.show(
+              onTap: () => ClassGradesScreen.navigateTo(
                 context,
                 grade: grade,
                 section: section,
