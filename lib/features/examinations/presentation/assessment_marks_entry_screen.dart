@@ -39,6 +39,8 @@ class AssessmentMarksEntryScreen extends ConsumerStatefulWidget {
 class _AssessmentMarksEntryScreenState
     extends ConsumerState<AssessmentMarksEntryScreen> {
   final Map<String, TextEditingController> _obtainedControllers = {};
+  final _searchController = TextEditingController();
+  String _searchQuery = '';
   bool _isLocked = false;
   bool _isSaving = false;
 
@@ -50,6 +52,7 @@ class _AssessmentMarksEntryScreenState
 
   @override
   void dispose() {
+    _searchController.dispose();
     for (var c in _obtainedControllers.values) {
       c.dispose();
     }
@@ -194,23 +197,73 @@ class _AssessmentMarksEntryScreenState
             ),
             const SizedBox(height: 20),
 
-            // Enrolled Students Marks Table / Roster
-            const Text(
-              'Enrolled Student Marks Entry Roster',
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w800,
+            // Search Bar (Search student by Name or Registration GR #)
+            TextField(
+              controller: _searchController,
+              onChanged: (val) => setState(() => _searchQuery = val),
+              decoration: InputDecoration(
+                hintText: 'Search by Student Name or Registration No (e.g. 0101)...',
+                prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                suffixIcon: _searchQuery.isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(Icons.clear_rounded, size: 18),
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() => _searchQuery = '');
+                        },
+                      )
+                    : null,
+                isDense: true,
               ),
+            ),
+            const SizedBox(height: 16),
+
+            // Enrolled Students Marks Table / Roster Header
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'Enrolled Student Marks Entry Roster',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                if (_searchQuery.isNotEmpty)
+                  Text(
+                    'Showing ${studentList.where((s) => s.fullName.toLowerCase().contains(_searchQuery.toLowerCase()) || s.grNumber.toLowerCase().contains(_searchQuery.toLowerCase())).length} of ${studentList.length}',
+                    style: const TextStyle(fontSize: 11, color: Colors.grey),
+                  ),
+              ],
             ),
             const SizedBox(height: 10),
 
             ListView.separated(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              itemCount: studentList.length,
+              itemCount: studentList
+                  .where((s) =>
+                      _searchQuery.isEmpty ||
+                      s.fullName
+                          .toLowerCase()
+                          .contains(_searchQuery.toLowerCase()) ||
+                      s.grNumber
+                          .toLowerCase()
+                          .contains(_searchQuery.toLowerCase()))
+                  .length,
               separatorBuilder: (_, _) => const SizedBox(height: 8),
               itemBuilder: (context, index) {
-                final student = studentList[index];
+                final filteredList = studentList
+                    .where((s) =>
+                        _searchQuery.isEmpty ||
+                        s.fullName
+                            .toLowerCase()
+                            .contains(_searchQuery.toLowerCase()) ||
+                        s.grNumber
+                            .toLowerCase()
+                            .contains(_searchQuery.toLowerCase()))
+                    .toList();
+                final student = filteredList[index];
                 final serialNo = index + 1;
                 final controller = _obtainedControllers[student.id] ??
                     TextEditingController(text: '0');
