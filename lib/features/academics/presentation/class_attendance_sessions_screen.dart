@@ -182,6 +182,7 @@ class ClassAttendanceSessionsScreen extends ConsumerWidget {
                       date: session['date'] as String,
                       displayDate: session['displayDate'] as String,
                       isToday: isToday,
+                      isFuture: isFuture,
                       isLocked: !isToday,
                     );
                   },

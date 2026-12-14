@@ -18,6 +18,7 @@ class ClassAttendanceRosterScreen extends ConsumerStatefulWidget {
   final String date;
   final String displayDate;
   final bool isToday;
+  final bool isFuture;
   final bool isLocked;
 
   const ClassAttendanceRosterScreen({
@@ -28,6 +29,7 @@ class ClassAttendanceRosterScreen extends ConsumerStatefulWidget {
     required this.date,
     required this.displayDate,
     required this.isToday,
+    this.isFuture = false,
     this.isLocked = false,
   });
 
@@ -39,6 +41,7 @@ class ClassAttendanceRosterScreen extends ConsumerStatefulWidget {
     required String date,
     required String displayDate,
     required bool isToday,
+    bool isFuture = false,
     bool isLocked = false,
   }) {
     Navigator.push(
@@ -51,6 +54,7 @@ class ClassAttendanceRosterScreen extends ConsumerStatefulWidget {
           date: date,
           displayDate: displayDate,
           isToday: isToday,
+          isFuture: isFuture,
           isLocked: isLocked,
         ),
       ),
@@ -111,8 +115,34 @@ class _ClassAttendanceRosterScreenState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Locked Banner Notification
-            if (_isSessionLocked) ...[
+            // Status Banner Notification
+            if (widget.isFuture) ...[
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                decoration: BoxDecoration(
+                  color: AppColors.info.withAlpha(20),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: AppColors.info.withAlpha(80)),
+                ),
+                child: const Row(
+                  children: [
+                    Icon(Icons.event_note_rounded, color: AppColors.info, size: 20),
+                    SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'Scheduled Future Session • Attendance roster will automatically unlock on the scheduled date & lecture time window.',
+                        style: TextStyle(
+                          color: AppColors.info,
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+            ] else if (_isSessionLocked) ...[
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 decoration: BoxDecoration(
@@ -126,7 +156,7 @@ class _ClassAttendanceRosterScreenState
                     SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'This attendance session is LOCKED. Lecture time window has expired or attendance has been saved & finalized.',
+                        'Past Attendance Record • Session has expired and is locked for audit integrity.',
                         style: TextStyle(
                           color: AppColors.error,
                           fontSize: 12,
