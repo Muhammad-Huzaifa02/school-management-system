@@ -136,6 +136,60 @@ class AcademicsNotifier extends StateNotifier<AcademicsState> {
   void addTeacherSubstitution(TeacherSubstitution sub) {
     state = state.copyWith(substitutions: [sub, ...state.substitutions]);
   }
+
+  void addTimetablePeriod(TimetablePeriod period) {
+    state = state.copyWith(timetablePeriods: [...state.timetablePeriods, period]);
+  }
+
+  void initializeAttendanceSession(
+    String grade,
+    String section,
+    String teacherName,
+    List<dynamic> registeredStudents,
+  ) {
+    final dateStr = DateTime.now().toIso8601String().split('T').first;
+    
+    final records = registeredStudents.map((s) {
+      return StudentAttendanceRecord(
+        studentId: s.id,
+        rollNumber: s.rollNumber ?? '10A-01',
+        studentName: s.fullName ?? 'Student',
+        status: AttendanceStatus.present,
+      );
+    }).toList();
+
+    final newSession = SectionAttendanceSession(
+      id: 'att-${grade.replaceAll(' ', '').toLowerCase()}-$section-${DateTime.now().millisecondsSinceEpoch}',
+      grade: grade,
+      section: section,
+      date: dateStr,
+      markedByTeacher: teacherName,
+      records: records.isEmpty
+          ? [
+              const StudentAttendanceRecord(
+                studentId: 'std-001',
+                rollNumber: '10A-01',
+                studentName: 'Muhammad Ali Khan',
+                status: AttendanceStatus.present,
+              ),
+              const StudentAttendanceRecord(
+                studentId: 'std-002',
+                rollNumber: '10A-02',
+                studentName: 'Hamza Bilal',
+                status: AttendanceStatus.present,
+              ),
+            ]
+          : records,
+      isSubmitted: true,
+    );
+
+    state = state.copyWith(
+      selectedGrade: grade,
+      selectedSection: section,
+      selectedDate: dateStr,
+      attendanceSessions: [newSession, ...state.attendanceSessions],
+    );
+  }
 }
 
 final academicsProvider =

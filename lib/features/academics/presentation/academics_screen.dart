@@ -5,6 +5,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/liquid_glass.dart';
 import '../../auth/domain/user_role.dart';
 import '../../auth/presentation/auth_provider.dart';
+import '../../students/presentation/students_provider.dart';
 import '../domain/attendance_model.dart';
 import 'academics_provider.dart';
 import 'create_homework_dialog.dart';
@@ -262,7 +263,47 @@ class _AcademicsScreenState extends ConsumerState<AcademicsScreen>
         // Student Attendance List
         Expanded(
           child: session == null
-              ? const Center(child: Text('No attendance session found for selected class.'))
+              ? Center(
+                  child: LiquidGlassContainer(
+                    borderRadius: 20,
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.playlist_add_check_rounded,
+                            size: 40, color: AppColors.primaryLight),
+                        const SizedBox(height: 12),
+                        Text(
+                          'No Attendance Roster for ${state.selectedGrade}-${state.selectedSection}',
+                          style: const TextStyle(
+                              fontSize: 15, fontWeight: FontWeight.bold),
+                        ),
+                        const SizedBox(height: 6),
+                        const Text(
+                          'Click below to initialize and start marking attendance for today\'s class section.',
+                          style: TextStyle(fontSize: 12, color: Colors.grey),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 16),
+                        ElevatedButton.icon(
+                          onPressed: () {
+                            ref
+                                .read(academicsProvider.notifier)
+                                .initializeAttendanceSession(
+                                  state.selectedGrade,
+                                  state.selectedSection,
+                                  ref.read(authProvider).user?.name ?? 'Teacher',
+                                  ref.read(studentsProvider).students,
+                                );
+                          },
+                          icon: const Icon(Icons.add_circle_outline_rounded,
+                              size: 18),
+                          label: const Text('Initialize Today\'s Roster'),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
               : ListView.separated(
                   itemCount: session.records.length,
                   separatorBuilder: (_, _) => const SizedBox(height: 8),
