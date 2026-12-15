@@ -261,6 +261,9 @@ class TeacherDashboardSection extends ConsumerWidget {
                 borderRadius: 16,
                 padding: const EdgeInsets.all(14),
                 accentColor: AppColors.primaryLight,
+                surfaceColor: isDark
+                    ? const Color(0xFF1E293B)
+                    : Colors.white,
                 onTap: () => ClassHubScreen.navigateTo(
                   context,
                   grade: cls['grade'] as String,

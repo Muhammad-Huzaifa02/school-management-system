@@ -106,6 +106,7 @@ class LiquidGlassCard extends StatefulWidget {
   final EdgeInsetsGeometry? margin;
   final VoidCallback? onTap;
   final Color? accentColor;
+  final Color? surfaceColor;
   final double borderRadius;
 
   const LiquidGlassCard({
@@ -115,6 +116,7 @@ class LiquidGlassCard extends StatefulWidget {
     this.margin,
     this.onTap,
     this.accentColor,
+    this.surfaceColor,
     this.borderRadius = 14.0,
   });
 
@@ -140,20 +142,23 @@ class _LiquidGlassCardState extends State<LiquidGlassCard> {
           borderRadius: widget.borderRadius,
           padding: widget.padding ?? const EdgeInsets.all(14.0),
           margin: widget.margin,
+          surfaceColor: widget.surfaceColor,
           onTap: widget.onTap,
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: isDark
-                ? [
-                    (widget.accentColor ?? Colors.white).withAlpha(_isHovered ? 25 : 15),
-                    AppColors.darkGlassSurface,
-                  ]
-                : [
-                    (widget.accentColor ?? Colors.white).withAlpha(_isHovered ? 60 : 40),
-                    AppColors.lightGlassSurface,
-                  ],
-          ),
+          gradient: widget.surfaceColor != null
+              ? null
+              : LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: isDark
+                      ? [
+                          (widget.accentColor ?? Colors.white).withAlpha(_isHovered ? 30 : 20),
+                          AppColors.darkGlassSurface,
+                        ]
+                      : [
+                          (widget.accentColor ?? Colors.white).withAlpha(_isHovered ? 70 : 50),
+                          AppColors.lightGlassSurface,
+                        ],
+                ),
           child: widget.child,
         ),
       ),

@@ -388,82 +388,35 @@ class _PortalShellState extends ConsumerState<PortalShell> {
               : CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: ListView.separated(
-                itemCount: navItems.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 2),
-                itemBuilder: (context, index) {
-                  final item = navItems[index];
-                  final isSelected = _currentIndex == index;
-
-                  return _buildNavTile(
-                    item: item,
-                    isSelected: isSelected,
-                    isDark: isDark,
-                    onTap: () {
-                      setState(() => _currentIndex = index);
-                      widget.onDestinationSelected?.call(index);
-                    },
-                  );
-                },
+              child: ListView(
+                children: [
+                  for (int index = 0; index < navItems.length; index++) ...[
+                    _buildNavTile(
+                      item: navItems[index],
+                      isSelected: _currentIndex == index,
+                      isDark: isDark,
+                      onTap: () {
+                        setState(() => _currentIndex = index);
+                        widget.onDestinationSelected?.call(index);
+                      },
+                    ),
+                    const SizedBox(height: 2),
+                    // If Dashboard item (index 0) and Teacher role, place Quick Action Icons & Leave Status right after Dashboard!
+                    if (index == 0 && user?.role == UserRole.teacher) ...[
+                      const SizedBox(height: 6),
+                      _buildTeacherQuickActionIcons(context),
+                      const SizedBox(height: 6),
+                      _buildTeacherLeaveStatusBadge(isDark),
+                      const SizedBox(height: 8),
+                    ],
+                  ],
+                ],
               ),
             ),
             const SizedBox(height: 8),
 
-            // 1. Quick Faculty Action Icons Bar (for Teacher Role)
-            if (user?.role == UserRole.teacher) ...[
-              _buildTeacherQuickActionIcons(context),
-              const SizedBox(height: 8),
-
-              // 2. Leave Application Status Badge Indicator (for Teacher Role)
-              _buildTeacherLeaveStatusBadge(isDark),
-              const SizedBox(height: 8),
-            ],
-
-            // 3. Profile Avatar Tile at the end of the sidebar
+            // Profile Avatar Tile at the end of the sidebar
             _buildSidebarProfileTile(context, user, themeMode, isDark),
-            const SizedBox(height: 8),
-
-            // 4. Collapse / Expand Icon-Rail Arrow Toggle Button (◀ / ▶)
-            _buildSidebarCollapseToggle(isDark),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSidebarCollapseToggle(bool isDark) {
-    return InkWell(
-      onTap: () => setState(() => _isSidebarCollapsed = !_isSidebarCollapsed),
-      borderRadius: BorderRadius.circular(10),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-        decoration: BoxDecoration(
-          color: AppColors.primaryLight.withAlpha(20),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: AppColors.primaryLight.withAlpha(50)),
-        ),
-        child: Row(
-          mainAxisAlignment: _isSidebarCollapsed
-              ? MainAxisAlignment.center
-              : MainAxisAlignment.spaceBetween,
-          children: [
-            if (!_isSidebarCollapsed)
-              const Text(
-                'Collapse Sidebar',
-                style: TextStyle(
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.primaryLight,
-                ),
-              ),
-            Icon(
-              _isSidebarCollapsed
-                  ? Icons.chevron_right_rounded
-                  : Icons.chevron_left_rounded,
-              size: 18,
-              color: AppColors.primaryLight,
-            ),
           ],
         ),
       ),
