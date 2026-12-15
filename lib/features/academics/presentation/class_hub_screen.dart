@@ -118,6 +118,7 @@ class ClassHubScreen extends ConsumerWidget {
               borderRadius: 18,
               padding: const EdgeInsets.all(20),
               accentColor: AppColors.success,
+              surfaceColor: isDark ? const Color(0xFF1E293B) : Colors.white,
               onTap: () => ClassAttendanceSessionsScreen.navigateTo(
                 context,
                 grade: grade,
@@ -129,14 +130,14 @@ class ClassHubScreen extends ConsumerWidget {
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: AppColors.success.withAlpha(25),
+                      color: AppColors.success.withAlpha(30),
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: const Icon(Icons.fact_check_rounded,
                         color: AppColors.success, size: 28),
                   ),
                   const SizedBox(width: 16),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -144,13 +145,20 @@ class ClassHubScreen extends ConsumerWidget {
                           'Attendance & Roster',
                           style: TextStyle(
                             fontSize: 16,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w900,
+                            color: isDark ? Colors.white : const Color(0xFF0F172A),
                           ),
                         ),
-                        SizedBox(height: 4),
+                        const SizedBox(height: 4),
                         Text(
-                          'View dates list (past, today & future) and mark student attendance (P, A, L).',
-                          style: TextStyle(fontSize: 11.5, color: Colors.grey),
+                          'View dates list (past, today & future) and mark student attendance (P, A).',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            color: isDark
+                                ? AppColors.darkTextSecondary
+                                : const Color(0xFF475569),
+                          ),
                         ),
                       ],
                     ),
@@ -167,6 +175,7 @@ class ClassHubScreen extends ConsumerWidget {
               borderRadius: 18,
               padding: const EdgeInsets.all(20),
               accentColor: AppColors.primary,
+              surfaceColor: isDark ? const Color(0xFF1E293B) : Colors.white,
               onTap: () => ClassGradesScreen.navigateTo(
                 context,
                 grade: grade,
@@ -178,14 +187,14 @@ class ClassHubScreen extends ConsumerWidget {
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: AppColors.primary.withAlpha(25),
+                      color: AppColors.primary.withAlpha(30),
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: const Icon(Icons.assessment_rounded,
                         color: AppColors.primary, size: 28),
                   ),
                   const SizedBox(width: 16),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -193,13 +202,20 @@ class ClassHubScreen extends ConsumerWidget {
                           'Grades & Marks Entry',
                           style: TextStyle(
                             fontSize: 16,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w900,
+                            color: isDark ? Colors.white : const Color(0xFF0F172A),
                           ),
                         ),
-                        SizedBox(height: 4),
+                        const SizedBox(height: 4),
                         Text(
                           'Enter, review, and lock examination marks for all enrolled students.',
-                          style: TextStyle(fontSize: 11.5, color: Colors.grey),
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            color: isDark
+                                ? AppColors.darkTextSecondary
+                                : const Color(0xFF475569),
+                          ),
                         ),
                       ],
                     ),
@@ -216,6 +232,7 @@ class ClassHubScreen extends ConsumerWidget {
               borderRadius: 18,
               padding: const EdgeInsets.all(20),
               accentColor: AppColors.secondary,
+              surfaceColor: isDark ? const Color(0xFF1E293B) : Colors.white,
               onTap: () => ClassAnalyticsScreen.navigateTo(
                 context,
                 grade: grade,
@@ -227,14 +244,14 @@ class ClassHubScreen extends ConsumerWidget {
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: AppColors.secondary.withAlpha(25),
+                      color: AppColors.secondary.withAlpha(30),
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: const Icon(Icons.insights_rounded,
                         color: AppColors.secondary, size: 28),
                   ),
                   const SizedBox(width: 16),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -242,13 +259,20 @@ class ClassHubScreen extends ConsumerWidget {
                           'Class Performance & Analytics',
                           style: TextStyle(
                             fontSize: 16,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w900,
+                            color: isDark ? Colors.white : const Color(0xFF0F172A),
                           ),
                         ),
-                        SizedBox(height: 4),
+                        const SizedBox(height: 4),
                         Text(
                           'View 12-tier grade buckets, Top 5 Honor Roll position holders & 1-tap parent risk alerts.',
-                          style: TextStyle(fontSize: 11.5, color: Colors.grey),
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            color: isDark
+                                ? AppColors.darkTextSecondary
+                                : const Color(0xFF475569),
+                          ),
                         ),
                       ],
                     ),

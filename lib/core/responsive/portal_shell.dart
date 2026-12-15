@@ -424,6 +424,74 @@ class _PortalShellState extends ConsumerState<PortalShell> {
   }
 
   Widget _buildTeacherQuickActionIcons(BuildContext context) {
+    if (_isSidebarCollapsed) {
+      return PopupMenuButton<String>(
+        tooltip: 'Quick Faculty Actions',
+        offset: const Offset(50, 0),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        child: Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: AppColors.primary.withAlpha(30),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: AppColors.primary.withAlpha(80)),
+          ),
+          child: const Icon(Icons.bolt_rounded, size: 18, color: AppColors.primaryLight),
+        ),
+        itemBuilder: (ctx) => [
+          const PopupMenuItem(
+            value: 'attendance',
+            child: Row(
+              children: [
+                Icon(Icons.fact_check_rounded, size: 18, color: AppColors.success),
+                SizedBox(width: 8),
+                Text('Quick Attendance (10-A)', style: TextStyle(fontSize: 12)),
+              ],
+            ),
+          ),
+          const PopupMenuItem(
+            value: 'marks',
+            child: Row(
+              children: [
+                Icon(Icons.edit_note_rounded, size: 18, color: AppColors.primaryLight),
+                SizedBox(width: 8),
+                Text('Marks Entry', style: TextStyle(fontSize: 12)),
+              ],
+            ),
+          ),
+          const PopupMenuItem(
+            value: 'leave',
+            child: Row(
+              children: [
+                Icon(Icons.event_busy_rounded, size: 18, color: AppColors.warning),
+                SizedBox(width: 8),
+                Text('Apply for Leave', style: TextStyle(fontSize: 12)),
+              ],
+            ),
+          ),
+        ],
+        onSelected: (val) {
+          if (val == 'attendance') {
+            ClassHubScreen.navigateTo(
+              context,
+              grade: 'Grade 10',
+              section: 'A',
+              subject: 'Physics',
+            );
+          } else if (val == 'marks') {
+            MarksEntryDialog.show(
+              context,
+              grade: 'Grade 10',
+              section: 'A',
+              subject: 'Physics',
+            );
+          } else if (val == 'leave') {
+            ApplyLeaveDialog.show(context);
+          }
+        },
+      );
+    }
+
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
@@ -475,6 +543,21 @@ class _PortalShellState extends ConsumerState<PortalShell> {
   }
 
   Widget _buildTeacherLeaveStatusBadge(bool isDark) {
+    if (_isSidebarCollapsed) {
+      return Tooltip(
+        message: 'Leave Request: Pending VP/Principal Approval',
+        child: Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: AppColors.warning.withAlpha(30),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: AppColors.warning.withAlpha(80)),
+          ),
+          child: const Icon(Icons.time_to_leave_rounded, size: 16, color: AppColors.warning),
+        ),
+      );
+    }
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
@@ -482,17 +565,15 @@ class _PortalShellState extends ConsumerState<PortalShell> {
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: AppColors.warning.withAlpha(70)),
       ),
-      child: Row(
+      child: const Row(
         children: [
-          const Icon(Icons.time_to_leave_rounded,
+          Icon(Icons.time_to_leave_rounded,
               size: 14, color: AppColors.warning),
-          const SizedBox(width: 8),
+          SizedBox(width: 8),
           Expanded(
             child: Text(
-              _isSidebarCollapsed
-                  ? 'Leave Pending'
-                  : 'Leave Request: Pending VP/Principal Approval',
-              style: const TextStyle(
+              'Leave Request: Pending VP/Principal Approval',
+              style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.bold,
                 color: AppColors.warning,
