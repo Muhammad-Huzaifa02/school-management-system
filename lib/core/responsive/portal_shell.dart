@@ -7,6 +7,9 @@ import '../../features/auth/domain/user_role.dart';
 import '../../features/auth/presentation/auth_provider.dart';
 import '../../features/auth/presentation/change_password_dialog.dart';
 import '../../features/notifications/presentation/notifications_dialog.dart';
+import '../../features/staff/presentation/apply_leave_dialog.dart';
+import '../../features/academics/presentation/class_hub_screen.dart';
+import '../../features/examinations/presentation/marks_entry_dialog.dart';
 import '../widgets/swiss_science_school_logo.dart';
 import 'responsive_layout.dart';
 
@@ -405,10 +408,147 @@ class _PortalShellState extends ConsumerState<PortalShell> {
               ),
             ),
             const SizedBox(height: 8),
-            // Profile Avatar Tile at the end of the sidebar
+
+            // 1. Quick Faculty Action Icons Bar (for Teacher Role)
+            if (user?.role == UserRole.teacher) ...[
+              _buildTeacherQuickActionIcons(context),
+              const SizedBox(height: 8),
+
+              // 2. Leave Application Status Badge Indicator (for Teacher Role)
+              _buildTeacherLeaveStatusBadge(isDark),
+              const SizedBox(height: 8),
+            ],
+
+            // 3. Profile Avatar Tile at the end of the sidebar
             _buildSidebarProfileTile(context, user, themeMode, isDark),
+            const SizedBox(height: 8),
+
+            // 4. Collapse / Expand Icon-Rail Arrow Toggle Button (◀ / ▶)
+            _buildSidebarCollapseToggle(isDark),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildSidebarCollapseToggle(bool isDark) {
+    return InkWell(
+      onTap: () => setState(() => _isSidebarCollapsed = !_isSidebarCollapsed),
+      borderRadius: BorderRadius.circular(10),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+        decoration: BoxDecoration(
+          color: AppColors.primaryLight.withAlpha(20),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: AppColors.primaryLight.withAlpha(50)),
+        ),
+        child: Row(
+          mainAxisAlignment: _isSidebarCollapsed
+              ? MainAxisAlignment.center
+              : MainAxisAlignment.spaceBetween,
+          children: [
+            if (!_isSidebarCollapsed)
+              const Text(
+                'Collapse Sidebar',
+                style: TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.primaryLight,
+                ),
+              ),
+            Icon(
+              _isSidebarCollapsed
+                  ? Icons.chevron_right_rounded
+                  : Icons.chevron_left_rounded,
+              size: 18,
+              color: AppColors.primaryLight,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTeacherQuickActionIcons(BuildContext context) {
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+      decoration: BoxDecoration(
+        color: AppColors.primary.withAlpha(20),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.primary.withAlpha(50)),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: [
+          IconButton(
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+            icon: const Icon(Icons.fact_check_rounded,
+                size: 18, color: AppColors.success),
+            tooltip: 'Quick Attendance (Grade 10-A)',
+            onPressed: () => ClassHubScreen.navigateTo(
+              context,
+              grade: 'Grade 10',
+              section: 'A',
+              subject: 'Physics',
+            ),
+          ),
+          IconButton(
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+            icon: const Icon(Icons.edit_note_rounded,
+                size: 18, color: AppColors.primaryLight),
+            tooltip: 'Marks Entry',
+            onPressed: () => MarksEntryDialog.show(
+              context,
+              grade: 'Grade 10',
+              section: 'A',
+              subject: 'Physics',
+            ),
+          ),
+          IconButton(
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+            icon: const Icon(Icons.event_busy_rounded,
+                size: 18, color: AppColors.warning),
+            tooltip: 'Apply for Leave',
+            onPressed: () => ApplyLeaveDialog.show(context),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTeacherLeaveStatusBadge(bool isDark) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: AppColors.warning.withAlpha(25),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.warning.withAlpha(70)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.time_to_leave_rounded,
+              size: 14, color: AppColors.warning),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              _isSidebarCollapsed
+                  ? 'Leave Pending'
+                  : 'Leave Request: Pending VP/Principal Approval',
+              style: const TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.bold,
+                color: AppColors.warning,
+              ),
+              overflow: TextOverflow.ellipsis,
+              maxLines: 1,
+            ),
+          ),
+        ],
       ),
     );
   }
