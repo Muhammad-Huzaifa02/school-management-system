@@ -172,6 +172,27 @@ class TeacherDashboardSection extends ConsumerWidget {
                                 ),
                               ),
                             ),
+                            const SizedBox(width: 6),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 6, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: isNext
+                                    ? AppColors.success.withAlpha(25)
+                                    : AppColors.info.withAlpha(20),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                isNext ? 'Active Now' : 'Upcoming',
+                                style: TextStyle(
+                                  fontSize: 9,
+                                  fontWeight: FontWeight.bold,
+                                  color: isNext
+                                      ? AppColors.success
+                                      : AppColors.info,
+                                ),
+                              ),
+                            ),
                           ],
                         ),
                         const SizedBox(height: 3),
