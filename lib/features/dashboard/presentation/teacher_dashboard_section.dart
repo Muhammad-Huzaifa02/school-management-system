@@ -297,19 +297,37 @@ class TeacherDashboardSection extends ConsumerWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          cls['subject'] as String,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w800,
-                          ),
-                          overflow: TextOverflow.ellipsis,
+                        Row(
+                          children: [
+                            Text(
+                              cls['subject'] as String,
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w900,
+                                color: isDark ? Colors.white : const Color(0xFF1E293B),
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '${cls['enrolledCount']} Students Enrolled',
-                          style: const TextStyle(
-                              fontSize: 10.5, color: Colors.grey),
+                        const SizedBox(height: 3),
+                        Row(
+                          children: [
+                            Icon(Icons.groups_rounded,
+                                size: 12,
+                                color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary),
+                            const SizedBox(width: 4),
+                            Text(
+                              '${cls['enrolledCount']} Students Enrolled',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: isDark
+                                    ? AppColors.darkTextSecondary
+                                    : AppColors.lightTextSecondary,
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
