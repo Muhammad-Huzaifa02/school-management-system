@@ -5,6 +5,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/liquid_glass.dart';
 import '../../examinations/presentation/class_grades_screen.dart';
 import 'class_attendance_sessions_screen.dart';
+import 'class_analytics_screen.dart';
 
 /// Screen 1: Class Hub Screen for Teachers.
 /// Opened when a teacher clicks any Assigned Term Class Card (e.g., Grade 10-A Physics).
@@ -205,6 +206,55 @@ class ClassHubScreen extends ConsumerWidget {
                   ),
                   const Icon(Icons.arrow_forward_ios_rounded,
                       size: 16, color: AppColors.primary),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // Option 3: Class Performance & Attendance Analytics Card
+            LiquidGlassCard(
+              borderRadius: 18,
+              padding: const EdgeInsets.all(20),
+              accentColor: AppColors.secondary,
+              onTap: () => ClassAnalyticsScreen.navigateTo(
+                context,
+                grade: grade,
+                section: section,
+                subject: subject,
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: AppColors.secondary.withAlpha(25),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: const Icon(Icons.insights_rounded,
+                        color: AppColors.secondary, size: 28),
+                  ),
+                  const SizedBox(width: 16),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Class Performance & Analytics',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        SizedBox(height: 4),
+                        Text(
+                          'View 12-tier grade buckets, Top 5 Honor Roll position holders & 1-tap parent risk alerts.',
+                          style: TextStyle(fontSize: 11.5, color: Colors.grey),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.arrow_forward_ios_rounded,
+                      size: 16, color: AppColors.secondary),
                 ],
               ),
             ),
