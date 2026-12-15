@@ -503,11 +503,9 @@ class _PortalShellState extends ConsumerState<PortalShell> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          IconButton(
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-            icon: const Icon(Icons.fact_check_rounded,
-                size: 18, color: AppColors.success),
+          _HoverIconButton(
+            icon: Icons.fact_check_rounded,
+            color: AppColors.success,
             tooltip: 'Quick Attendance (Grade 10-A)',
             onPressed: () => ClassHubScreen.navigateTo(
               context,
@@ -516,11 +514,9 @@ class _PortalShellState extends ConsumerState<PortalShell> {
               subject: 'Physics',
             ),
           ),
-          IconButton(
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-            icon: const Icon(Icons.edit_note_rounded,
-                size: 18, color: AppColors.primaryLight),
+          _HoverIconButton(
+            icon: Icons.edit_note_rounded,
+            color: AppColors.primaryLight,
             tooltip: 'Marks Entry',
             onPressed: () => MarksEntryDialog.show(
               context,
@@ -529,11 +525,9 @@ class _PortalShellState extends ConsumerState<PortalShell> {
               subject: 'Physics',
             ),
           ),
-          IconButton(
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-            icon: const Icon(Icons.event_busy_rounded,
-                size: 18, color: AppColors.warning),
+          _HoverIconButton(
+            icon: Icons.event_busy_rounded,
+            color: AppColors.warning,
             tooltip: 'Apply for Leave',
             onPressed: () => ApplyLeaveDialog.show(context),
           ),
@@ -558,31 +552,33 @@ class _PortalShellState extends ConsumerState<PortalShell> {
       );
     }
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: AppColors.warning.withAlpha(25),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.warning.withAlpha(70)),
-      ),
-      child: const Row(
-        children: [
-          Icon(Icons.time_to_leave_rounded,
-              size: 14, color: AppColors.warning),
-          SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              'Leave Request: Pending VP/Principal Approval',
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.bold,
-                color: AppColors.warning,
+    return _HoverAnimatedBadge(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: AppColors.warning.withAlpha(25),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: AppColors.warning.withAlpha(70)),
+        ),
+        child: const Row(
+          children: [
+            Icon(Icons.time_to_leave_rounded,
+                size: 14, color: AppColors.warning),
+            SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'Leave Request: Pending VP/Principal Approval',
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.warning,
+                ),
+                overflow: TextOverflow.ellipsis,
+                maxLines: 1,
               ),
-              overflow: TextOverflow.ellipsis,
-              maxLines: 1,
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -925,6 +921,76 @@ class _HoverAnimatedNavTileState extends State<_HoverAnimatedNavTile> {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _HoverIconButton extends StatefulWidget {
+  final IconData icon;
+  final Color color;
+  final String tooltip;
+  final VoidCallback onPressed;
+
+  const _HoverIconButton({
+    required this.icon,
+    required this.color,
+    required this.tooltip,
+    required this.onPressed,
+  });
+
+  @override
+  State<_HoverIconButton> createState() => _HoverIconButtonState();
+}
+
+class _HoverIconButtonState extends State<_HoverIconButton> {
+  bool _isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: AnimatedScale(
+        scale: _isHovered ? 1.25 : 1.0,
+        duration: const Duration(milliseconds: 180),
+        child: AnimatedRotation(
+          turns: _isHovered ? -0.05 : 0.0,
+          duration: const Duration(milliseconds: 180),
+          child: IconButton(
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+            icon: Icon(widget.icon, size: 18, color: widget.color),
+            tooltip: widget.tooltip,
+            onPressed: widget.onPressed,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HoverAnimatedBadge extends StatefulWidget {
+  final Widget child;
+
+  const _HoverAnimatedBadge({required this.child});
+
+  @override
+  State<_HoverAnimatedBadge> createState() => _HoverAnimatedBadgeState();
+}
+
+class _HoverAnimatedBadgeState extends State<_HoverAnimatedBadge> {
+  bool _isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: AnimatedScale(
+        scale: _isHovered ? 1.025 : 1.0,
+        duration: const Duration(milliseconds: 180),
+        child: widget.child,
       ),
     );
   }
